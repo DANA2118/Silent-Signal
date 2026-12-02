@@ -3,11 +3,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
-public class FirstPersonController : MonoBehaviour
+public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
 {
     [Header("References")]
     [SerializeField] private Transform cameraPivot;
     [SerializeField] private Animator animator;
+    [SerializeField] private Light flashlight;
 
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 2f;
@@ -26,9 +27,14 @@ public class FirstPersonController : MonoBehaviour
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
     private float cameraPitch;
+    private bool controlEnabled;
+    private bool spawnPlaced;
 
     public bool IsRunning { get; private set; }
     public bool IsGrounded => controller.isGrounded;
+    public Transform RootTransform => transform;
+    public Transform ViewPivot => cameraPivot;
+    public Animator CharacterAnimator => animator;
 
     private static readonly int MoveX =
         Animator.StringToHash("MoveX");
@@ -39,6 +45,7 @@ public class FirstPersonController : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        if (flashlight != null) flashlight.enabled = false;
 
         if (cameraPivot == null || animator == null)
         {
@@ -52,11 +59,26 @@ public class FirstPersonController : MonoBehaviour
 
     private void Start()
     {
+        // The standalone player-development scene has no chapter loader or spawn marker.
+        spawnPlaced = FindAnyObjectByType<SilentSignal.ChapterLoader>() == null;
+        controlEnabled = spawnPlaced;
         LockCursor();
     }
 
     private void Update()
     {
+        if (!spawnPlaced || !controlEnabled)
+        {
+            horizontalVelocity = Vector3.zero;
+            IsRunning = false;
+            if (animator != null)
+            {
+                animator.SetFloat(MoveX, 0f, animationDamping, Time.deltaTime);
+                animator.SetFloat(MoveY, 0f, animationDamping, Time.deltaTime);
+            }
+            return;
+        }
+
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
 
@@ -73,6 +95,9 @@ public class FirstPersonController : MonoBehaviour
 
         HandleMovement(keyboard, canControl);
         UpdateAnimation();
+        if (canControl && SilentSignal.Inp.FlashlightPressed() && flashlight != null &&
+            SilentSignal.Inventory.Has(SilentSignal.ItemId.Flashlight))
+            flashlight.enabled = !flashlight.enabled;
     }
 
     private void HandleCursor(
@@ -231,5 +256,29 @@ public class FirstPersonController : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+    }
+
+    public void Teleport(Vector3 position, Quaternion rotation)
+    {
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, rotation);
+        controller.enabled = true;
+        ResetMotion();
+        cameraPitch = 0f;
+        if (cameraPivot != null) cameraPivot.localRotation = Quaternion.identity;
+        spawnPlaced = true;
+    }
+
+    public void ResetMotion()
+    {
+        horizontalVelocity = Vector3.zero;
+        verticalVelocity = 0f;
+        IsRunning = false;
+    }
+
+    public void SetControlEnabled(bool enabled)
+    {
+        controlEnabled = enabled;
+        if (enabled) LockCursor();
     }
 }

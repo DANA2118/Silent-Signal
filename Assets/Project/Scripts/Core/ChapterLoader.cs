@@ -13,12 +13,14 @@ namespace SilentSignal
         public string scenePrefix = "Ch01";
         public string chapterTitle = "";
         public ObjectiveId startObjective;
-        public PlayerController player;
+        public MonoBehaviour player;
         public string[] layers = { "Env", "Logic", "Puzzle" };
 
         IEnumerator Start()
         {
             Time.timeScale = 1f;
+            IChapterPlayer controlledPlayer = ChapterPlayerLookup.From(player);
+            if (controlledPlayer != null) controlledPlayer.SetControlEnabled(false);
 
             foreach (string layer in layers)
             {
@@ -30,15 +32,27 @@ namespace SilentSignal
             Scene env = SceneManager.GetSceneByName(scenePrefix + "_Env");
             if (env.isLoaded) SceneManager.SetActiveScene(env);
 
+            if (controlledPlayer == null)
+            {
+                player = ChapterPlayerLookup.FindComponent();
+                controlledPlayer = ChapterPlayerLookup.From(player);
+            }
+
             PlayerSpawn spawn = FindAnyObjectByType<PlayerSpawn>();
-            if (spawn != null && player != null)
-                player.Teleport(spawn.transform.position, Quaternion.Euler(0f, spawn.transform.eulerAngles.y, 0f));
+            if (spawn == null || controlledPlayer == null)
+            {
+                Debug.LogError("ChapterLoader could not find both a PlayerSpawn and a supported player. Player controls remain disabled.");
+                yield break;
+            }
+
+            controlledPlayer.Teleport(spawn.transform.position, Quaternion.Euler(0f, spawn.transform.eulerAngles.y, 0f));
 
             ChapterAtmosphere atmosphere = FindAnyObjectByType<ChapterAtmosphere>();
             if (atmosphere != null) atmosphere.Apply();
 
             ObjectiveManager.Set(startObjective);
             GameHUD.Show = true;
+            controlledPlayer.SetControlEnabled(true);
             GameEvents.ChapterStarted(chapter);
             if (!string.IsNullOrEmpty(chapterTitle)) GameEvents.Toast(chapterTitle);
         }

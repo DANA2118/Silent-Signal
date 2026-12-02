@@ -5,7 +5,7 @@ namespace SilentSignal
     /// <summary>Basic first-person controller: WASD, mouse look, Shift sprint, F flashlight (needs the Flashlight item).
     /// Member A can improve it later; everyone else just uses the Player prefab.</summary>
     [RequireComponent(typeof(CharacterController))]
-    public class PlayerController : MonoBehaviour
+    public class PlayerController : MonoBehaviour, IChapterPlayer
     {
         public float walkSpeed = 3.5f;
         public float sprintSpeed = 6f;
@@ -16,6 +16,11 @@ namespace SilentSignal
 
         CharacterController cc;
         float pitch, vy;
+        bool controlEnabled = true;
+
+        public Transform RootTransform { get { return transform; } }
+        public Transform ViewPivot { get { return cameraRig; } }
+        public Animator CharacterAnimator { get { return GetComponentInChildren<Animator>(); } }
 
         void Awake() { cc = GetComponent<CharacterController>(); }
 
@@ -27,6 +32,7 @@ namespace SilentSignal
 
         void Update()
         {
+            if (!controlEnabled) return;
             if (Inp.PausePressed()) SetCursorLocked(Cursor.lockState != CursorLockMode.Locked);
             if (Cursor.lockState != CursorLockMode.Locked)
             {
@@ -57,7 +63,17 @@ namespace SilentSignal
             cc.enabled = false;
             transform.SetPositionAndRotation(position, rotation);
             cc.enabled = true;
-            vy = 0f;
+            ResetMotion();
+            pitch = 0f;
+            if (cameraRig != null) cameraRig.localRotation = Quaternion.identity;
+        }
+
+        public void ResetMotion() { vy = 0f; }
+
+        public void SetControlEnabled(bool enabled)
+        {
+            controlEnabled = enabled;
+            if (enabled) SetCursorLocked(true);
         }
 
         static void SetCursorLocked(bool locked)

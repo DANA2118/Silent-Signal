@@ -10,7 +10,7 @@ namespace SilentSignal
         public int n;
         public bool[] allowed;
 
-        PlayerController player;
+        IChapterPlayer player;
         Vector3 last;
         bool has;
 
@@ -27,11 +27,11 @@ namespace SilentSignal
             if (allowed == null || allowed.Length != n * n) return;
             if (player == null)
             {
-                player = FindAnyObjectByType<PlayerController>();
+                player = ChapterPlayerLookup.Find();
                 if (player == null) return;
             }
 
-            Vector3 p = player.transform.position;
+            Vector3 p = player.RootTransform.position;
             if (Ok(p.x, p.z)) { last = p; has = true; return; }
             if (!has) return;
 
@@ -39,7 +39,7 @@ namespace SilentSignal
             if (Ok(p.x, last.z)) q = new Vector3(p.x, p.y, last.z);
             else if (Ok(last.x, p.z)) q = new Vector3(last.x, p.y, p.z);
             else q = new Vector3(last.x, p.y, last.z);
-            player.Teleport(q, player.transform.rotation);
+            player.Teleport(q, player.RootTransform.rotation);
         }
     }
 }

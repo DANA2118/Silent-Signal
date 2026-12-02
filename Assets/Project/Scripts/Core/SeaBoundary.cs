@@ -8,15 +8,15 @@ namespace SilentSignal
     {
         public float depthLimit = 0.6f;
 
-        PlayerController player;
+        IChapterPlayer player;
         PlayerSpawn spawn;
 
         void Update()
         {
-            if (player == null) player = FindAnyObjectByType<PlayerController>();
+            if (player == null) player = ChapterPlayerLookup.Find();
             if (player == null) return;
 
-            if (player.transform.position.y < transform.position.y - depthLimit)
+            if (player.RootTransform.position.y < transform.position.y - depthLimit)
             {
                 if (spawn == null) spawn = FindAnyObjectByType<PlayerSpawn>();
                 Vector3 p = spawn != null ? spawn.transform.position : Vector3.up * 3f;
