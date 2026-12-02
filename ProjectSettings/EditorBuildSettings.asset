@@ -6,7 +6,91 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Project/Scenes/Menus/MainMenu.unity
+    guid: ddb74441331203945bce4f92ce88ef91
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch01_Root.unity
+    guid: f8f17a9baa0b7ee4e86ee44af8f1e20d
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch01_Env.unity
+    guid: c211382387640f24bb88e78fda09510b
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch01_Logic.unity
+    guid: 727ab6d1f9207854db77aca1f6d10b83
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch01_Puzzle.unity
+    guid: 17d516ac2ae749344b965baa120dbb26
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch02_Root.unity
+    guid: 29c6f427a604da74c9ef2ecb62831888
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch02_Env.unity
+    guid: d728c2578bcb1604c951b50e075b3ae6
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch02_Logic.unity
+    guid: bb022e6a60edf9d4aa3f5ed9ca2d87a2
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch02_Puzzle.unity
+    guid: b653d2a56d139f04a92174647ffc3b34
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch03_Root.unity
+    guid: 064431143224aa14ebe4240e4846f4e0
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch03_Env.unity
+    guid: 0069c4f203ab2554784db10a5ed9b903
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch03_Logic.unity
+    guid: 7c8dfef9aecf7334389df7a0a95da510
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch03_Puzzle.unity
+    guid: f6bc290db6077854ba4b528d773b20d6
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch04_Root.unity
+    guid: 9990ebeab0c88a6449d74c05dcbf0b61
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch04_Env.unity
+    guid: 9de74ad64314254488079954e57f4511
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch04_Logic.unity
+    guid: 969eff498d67364478e8afe8773e98d2
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch04_Puzzle.unity
+    guid: e6e3f0805a6fe1747824a2b2050cf0bb
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch05_Root.unity
+    guid: 71f8c134e455de54eb253d30e9072b7b
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch05_Env.unity
+    guid: 63a436d7ed2cb7d48ab26afab0a7c566
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch05_Logic.unity
+    guid: 77e50244f689b9b4381cac6cdc14ec83
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch05_Puzzle.unity
+    guid: 15525a0f20c5dd543955d7a503bbf01b
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch06_Root.unity
+    guid: 1c42a140b50f93548a725ddf0bf4f8ef
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch06_Env.unity
+    guid: 60b3bb8f8d2da4a4784686d05855542a
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch06_Logic.unity
+    guid: d36e61ce29440e94c9bf87680affe672
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch06_Puzzle.unity
+    guid: 9c3886906c4fbea48b757dfea1095767
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch07_Root.unity
+    guid: 88dba646b8a3f924ba9dabd518c8cc2d
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch07_Env.unity
+    guid: a974e4078d98daf44ab1592f24148b52
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch07_Logic.unity
+    guid: c9fb1230a8c84b54f93899b1c6bbf482
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/Ch07_Puzzle.unity
+    guid: 12a376da4bc095742bc4fb5ece312959
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
