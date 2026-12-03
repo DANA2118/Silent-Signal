@@ -10,6 +10,22 @@ namespace SilentSignal
         public float wakeAnimationDelay = 1.8f;
         public float cameraBlendDuration = 0.8f;
 
+        [Header("Opening Audio")]
+        public AudioClip breathingClip;
+        public AudioClip awakeningDialogueClip;
+        [Range(0f, 1f)] public float breathingVolume = 0.7f;
+        [Range(0f, 1f)] public float dialogueVolume = 1f;
+        [Min(0.05f)] public float breathingFadeIn = 0.7f;
+        [Min(0.05f)] public float breathingFadeOut = 0.9f;
+        [Range(0f, 1f)] public float dialogueAmbientVolumeScale = 0.65f;
+        [Min(0.05f)] public float dialogueAmbientFadeDuration = 1.25f;
+
+        [Header("Subtitle Timing (seconds from dialogue start)")]
+        [Min(0f)] public float firstSentenceStart = 0.5f;
+        [Min(0f)] public float firstSentenceEnd = 4.2f;
+        [Min(0f)] public float secondSentenceStart = 6.8f;
+        [Min(0f)] public float secondSentenceEnd = 8.4f;
+
         static bool played;
         static readonly int BeginWakeUp = Animator.StringToHash("BeginWakeUp");
         static readonly int LyingIdleState = Animator.StringToHash("LyingIdle");
@@ -17,6 +33,30 @@ namespace SilentSignal
         static readonly int LocomotionState = Animator.StringToHash("Locomotion");
         float alpha;
         bool active;
+        AudioSource breathingSource;
+        AudioSource dialogueSource;
+        EnvironmentalAudioZone[] environmentalZones;
+
+        void Awake()
+        {
+            breathingSource = CreateVoiceSource("Awakening Breathing", breathingClip);
+            dialogueSource = CreateVoiceSource("Awakening Dialogue", awakeningDialogueClip);
+        }
+
+        AudioSource CreateVoiceSource(string sourceName, AudioClip clip)
+        {
+            var sourceObject = new GameObject(sourceName);
+            sourceObject.transform.SetParent(transform, false);
+            var source = sourceObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = false;
+            source.spatialBlend = 0f;
+            source.dopplerLevel = 0f;
+            source.priority = 32;
+            source.clip = clip;
+            source.volume = 0f;
+            return source;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatic() { played = false; }
@@ -34,7 +74,14 @@ namespace SilentSignal
         }
 
         void OnEnable() { GameEvents.OnChapterStarted += OnChapterStarted; }
-        void OnDisable() { GameEvents.OnChapterStarted -= OnChapterStarted; }
+        void OnDisable()
+        {
+            GameEvents.OnChapterStarted -= OnChapterStarted;
+            if (breathingSource != null) breathingSource.Stop();
+            if (dialogueSource != null) dialogueSource.Stop();
+            SetEnvironmentalVolumeScale(1f);
+            GameEvents.Subtitle(string.Empty, 0f);
+        }
 
         void OnChapterStarted(ChapterId chapter)
         {
@@ -60,6 +107,13 @@ namespace SilentSignal
             active = true;
             alpha = 1f;
             player.SetControlEnabled(false);
+            if (breathingClip != null)
+            {
+                breathingSource.clip = breathingClip;
+                breathingSource.volume = 0f;
+                breathingSource.Play();
+                StartCoroutine(FadeSource(breathingSource, breathingVolume, breathingFadeIn));
+            }
             animator.applyRootMotion = false;
             animator.ResetTrigger(BeginWakeUp);
             animator.CrossFadeInFixedTime(LyingIdleState, 0.05f, 0, 0f);
@@ -128,6 +182,80 @@ namespace SilentSignal
             player.SetControlEnabled(true);
             alpha = 0f;
             active = false;
+
+            if (breathingSource != null && breathingSource.isPlaying)
+            {
+                yield return FadeSource(breathingSource, 0f, breathingFadeOut);
+                breathingSource.Stop();
+            }
+
+            if (awakeningDialogueClip != null && dialogueSource != null)
+                yield return PlayDialogue();
+        }
+
+        IEnumerator FadeSource(AudioSource source, float target, float seconds)
+        {
+            if (source == null) yield break;
+            float start = source.volume;
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                source.volume = Mathf.Lerp(start, target, Mathf.Clamp01(elapsed / Mathf.Max(0.05f, seconds)));
+                yield return null;
+            }
+            source.volume = target;
+        }
+
+        IEnumerator PlayDialogue()
+        {
+            SetEnvironmentalVolumeScale(dialogueAmbientVolumeScale);
+            dialogueSource.clip = awakeningDialogueClip;
+            dialogueSource.volume = dialogueVolume;
+            dialogueSource.Play();
+
+            float elapsed = 0f;
+            bool firstShown = false;
+            bool firstHidden = false;
+            bool secondShown = false;
+            float clipLength = awakeningDialogueClip.length;
+            float firstStart = Mathf.Clamp(firstSentenceStart, 0f, clipLength);
+            float firstEnd = Mathf.Clamp(firstSentenceEnd, firstStart, clipLength);
+            float secondStart = Mathf.Clamp(secondSentenceStart, 0f, clipLength);
+            float secondEnd = Mathf.Clamp(secondSentenceEnd, secondStart, clipLength);
+
+            while (elapsed < clipLength)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                if (!firstShown && elapsed >= firstStart && elapsed < firstEnd)
+                {
+                    GameEvents.Subtitle("Where... where am I?", firstEnd - elapsed);
+                    firstShown = true;
+                }
+                if (firstShown && !firstHidden && elapsed >= firstEnd && elapsed < secondStart)
+                {
+                    GameEvents.Subtitle(string.Empty, 0f);
+                    firstHidden = true;
+                }
+                if (!secondShown && elapsed >= secondStart && elapsed < secondEnd)
+                {
+                    GameEvents.Subtitle("What happened to me?", secondEnd - elapsed);
+                    secondShown = true;
+                }
+                yield return null;
+            }
+
+            GameEvents.Subtitle(string.Empty, 0f);
+            if (dialogueSource.isPlaying) dialogueSource.Stop();
+            SetEnvironmentalVolumeScale(1f);
+        }
+
+        void SetEnvironmentalVolumeScale(float scale)
+        {
+            if (environmentalZones == null || environmentalZones.Length == 0)
+                environmentalZones = FindObjectsByType<EnvironmentalAudioZone>(FindObjectsSortMode.None);
+            foreach (EnvironmentalAudioZone zone in environmentalZones)
+                if (zone != null) zone.SetExternalVolumeScale(scale, dialogueAmbientFadeDuration);
         }
 
         void OnGUI()
