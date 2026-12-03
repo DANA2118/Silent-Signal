@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(CharacterController))]
 public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
@@ -15,6 +16,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
     [SerializeField] private float runSpeed = 4.5f;
     [SerializeField] private float acceleration = 12f;
     [SerializeField] private float gravity = -20f;
+    [SerializeField] private float jumpHeight = 1.2f;
 
     [Header("Mouse Look")]
     [SerializeField] private float mouseSensitivity = 0.12f;
@@ -29,6 +31,8 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
     private float cameraPitch;
     private bool controlEnabled;
     private bool spawnPlaced;
+    private bool grounded;
+    private bool jumpInProgress;
 
     public bool IsRunning { get; private set; }
     public bool IsGrounded => controller.isGrounded;
@@ -41,10 +45,17 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
 
     private static readonly int MoveY =
         Animator.StringToHash("MoveY");
+    private static readonly int Jump =
+        Animator.StringToHash("Jump");
+    private static readonly int Fall =
+        Animator.StringToHash("IsFalling");
+    private static readonly int Land =
+        Animator.StringToHash("Land");
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        grounded = controller.isGrounded;
         if (flashlight != null) flashlight.enabled = false;
 
         if (cameraPivot == null || animator == null)
@@ -95,7 +106,8 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
 
         HandleMovement(keyboard, canControl);
         UpdateAnimation();
-        if (canControl && SilentSignal.Inp.FlashlightPressed() && flashlight != null &&
+        bool flashlightAllowed = !SceneManager.GetSceneByName("Ch01_Root").isLoaded;
+        if (canControl && flashlightAllowed && SilentSignal.Inp.FlashlightPressed() && flashlight != null &&
             SilentSignal.Inventory.Has(SilentSignal.ItemId.Flashlight))
             flashlight.enabled = !flashlight.enabled;
     }
@@ -186,10 +198,23 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             acceleration * Time.deltaTime
         );
 
-        if (controller.isGrounded &&
-            verticalVelocity < 0f)
+        bool wasGrounded = controller.isGrounded || grounded;
+
+        if (wasGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -2f;
+        }
+
+        if (canControl && keyboard.spaceKey.wasPressedThisFrame && wasGrounded)
+        {
+            verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            jumpInProgress = true;
+            wasGrounded = false;
+            if (animator != null)
+            {
+                animator.ResetTrigger(Land);
+                animator.SetTrigger(Jump);
+            }
         }
 
         verticalVelocity += gravity * Time.deltaTime;
@@ -201,6 +226,18 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
         controller.Move(
             finalVelocity * Time.deltaTime
         );
+
+        grounded = controller.isGrounded;
+        if (animator != null)
+        {
+            animator.SetBool(Fall, jumpInProgress && !grounded && verticalVelocity <= 0f);
+            if (jumpInProgress && !wasGrounded && grounded)
+            {
+                animator.SetBool(Fall, false);
+                animator.SetTrigger(Land);
+                jumpInProgress = false;
+            }
+        }
     }
 
     private void UpdateAnimation()
@@ -273,7 +310,20 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
     {
         horizontalVelocity = Vector3.zero;
         verticalVelocity = 0f;
+        grounded = false;
+        if (controller != null && controller.enabled)
+        {
+            controller.Move(Vector3.down * 0.05f);
+            grounded = controller.isGrounded;
+        }
+        jumpInProgress = false;
         IsRunning = false;
+        if (animator != null)
+        {
+            animator.SetBool(Fall, false);
+            animator.ResetTrigger(Jump);
+            animator.ResetTrigger(Land);
+        }
     }
 
     public void SetControlEnabled(bool enabled)
