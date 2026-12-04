@@ -45,6 +45,10 @@ namespace SilentSignal
                 yield break;
             }
 
+            if (chapter == ChapterId.Beach && player.TryGetComponent(out CharacterController controller) &&
+                !spawn.TryPlaceOnOpenGround(controller, FindAnyObjectByType<IslandLimit>()))
+                Debug.LogWarning("No clear ground found near the beach spawn. Using the authored spawn.");
+
             controlledPlayer.Teleport(spawn.transform.position, Quaternion.Euler(0f, spawn.transform.eulerAngles.y, 0f));
 
             ChapterAtmosphere atmosphere = FindAnyObjectByType<ChapterAtmosphere>();

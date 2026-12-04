@@ -13,7 +13,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
 
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 2f;
-    [SerializeField] private float runSpeed = 4.5f;
+    [SerializeField] private float runSpeed = 5f;
     [SerializeField] private float acceleration = 12f;
     [SerializeField] private float gravity = -20f;
     [SerializeField] private float jumpHeight = 1.2f;
@@ -93,15 +93,12 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
 
-        if (keyboard == null || mouse == null)
-            return;
-
         HandleCursor(keyboard, mouse);
 
         bool canControl =
             Cursor.lockState == CursorLockMode.Locked;
 
-        if (canControl)
+        if (canControl && mouse != null)
             HandleMouseLook(mouse);
 
         HandleMovement(keyboard, canControl);
@@ -116,12 +113,12 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
         Keyboard keyboard,
         Mouse mouse)
     {
-        if (keyboard.escapeKey.wasPressedThisFrame)
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
-        else if (mouse.leftButton.wasPressedThisFrame &&
+        else if (mouse != null && mouse.leftButton.wasPressedThisFrame &&
                  Cursor.lockState != CursorLockMode.Locked)
         {
             LockCursor();
@@ -158,18 +155,18 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
     {
         Vector2 input = Vector2.zero;
 
-        if (canControl)
+        if (canControl && keyboard != null)
         {
-            if (keyboard.wKey.isPressed)
+            if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed)
                 input.y += 1f;
 
-            if (keyboard.sKey.isPressed)
+            if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed)
                 input.y -= 1f;
 
-            if (keyboard.aKey.isPressed)
+            if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
                 input.x -= 1f;
 
-            if (keyboard.dKey.isPressed)
+            if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
                 input.x += 1f;
         }
 
@@ -177,7 +174,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
 
         IsRunning =
             canControl &&
-            keyboard.leftShiftKey.isPressed &&
+            keyboard != null && keyboard.leftShiftKey.isPressed &&
             input.y > 0.9f &&
             Mathf.Abs(input.x) < 0.1f;
 
@@ -205,7 +202,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             verticalVelocity = -2f;
         }
 
-        if (canControl && keyboard.spaceKey.wasPressedThisFrame && wasGrounded)
+        if (canControl && keyboard != null && keyboard.spaceKey.wasPressedThisFrame && wasGrounded)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             jumpInProgress = true;

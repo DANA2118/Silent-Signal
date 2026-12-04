@@ -90,6 +90,11 @@ namespace SilentSignal
             StartCoroutine(PlayIntro());
         }
 
+        public void PlayForEpisode()
+        {
+            StartCoroutine(PlayIntro());
+        }
+
         IEnumerator PlayIntro()
         {
             IChapterPlayer player = ChapterPlayerLookup.Find();
@@ -99,7 +104,7 @@ namespace SilentSignal
             Animator animator = player.CharacterAnimator;
             Transform pivot = player.ViewPivot;
             Transform root = player.RootTransform;
-            Transform originalParent = pivot.parent;
+            Transform standingParent = pivot.parent != null ? pivot.parent : root;
             Vector3 normalLocalPosition = pivot.localPosition;
             Quaternion normalLocalRotation = pivot.localRotation;
             Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
@@ -169,12 +174,12 @@ namespace SilentSignal
             {
                 blend += Time.deltaTime;
                 float k = Mathf.SmoothStep(0f, 1f, blend / Mathf.Max(0.01f, cameraBlendDuration));
-                pivot.position = Vector3.Lerp(animatedWorldPosition, root.TransformPoint(normalLocalPosition), k);
-                pivot.rotation = Quaternion.Slerp(animatedWorldRotation, root.rotation * normalLocalRotation, k);
+                pivot.position = Vector3.Lerp(animatedWorldPosition, standingParent.TransformPoint(normalLocalPosition), k);
+                pivot.rotation = Quaternion.Slerp(animatedWorldRotation, standingParent.rotation * normalLocalRotation, k);
                 yield return null;
             }
 
-            pivot.SetParent(originalParent != null ? originalParent : root, false);
+            pivot.SetParent(standingParent, false);
             pivot.localPosition = normalLocalPosition;
             pivot.localRotation = normalLocalRotation;
             animator.CrossFadeInFixedTime(LocomotionState, 0.15f);
@@ -253,7 +258,7 @@ namespace SilentSignal
         void SetEnvironmentalVolumeScale(float scale)
         {
             if (environmentalZones == null || environmentalZones.Length == 0)
-                environmentalZones = FindObjectsByType<EnvironmentalAudioZone>(FindObjectsSortMode.None);
+                environmentalZones = FindObjectsByType<EnvironmentalAudioZone>();
             foreach (EnvironmentalAudioZone zone in environmentalZones)
                 if (zone != null) zone.SetExternalVolumeScale(scale, dialogueAmbientFadeDuration);
         }

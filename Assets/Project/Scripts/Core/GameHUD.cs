@@ -86,7 +86,7 @@ namespace SilentSignal
             string inv = Inventory.ListText();
             if (inv != "") Draw(new Rect(30, h - 90, 1300, 30), "ITEMS: " + inv, tiny);
 
-            if (Application.isEditor || Debug.isDebugBuild)
+            if (!IslandSurvivalEpisode.IsLoaded && (Application.isEditor || Debug.isDebugBuild))
                 Draw(new Rect(30, h - 50, 1500, 30),
                     "DEBUG  F1-F7 jump to chapter | F8 all items | F9 restore power | Esc free mouse | F flashlight | E interact", tiny);
         }

@@ -39,6 +39,7 @@ namespace SilentSignal
         RestorePower,
         ReachBase,
         SendDistress,
-        ContactEstablished
+        ContactEstablished,
+        SurveyIslandRoute
     }
 }

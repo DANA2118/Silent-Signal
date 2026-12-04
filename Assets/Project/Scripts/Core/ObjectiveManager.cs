@@ -18,6 +18,7 @@ namespace SilentSignal
             { ObjectiveId.ReachBase, "Follow the lit path to the communication base" },
             { ObjectiveId.SendDistress, "Repair the radio and send the distress call" },
             { ObjectiveId.ContactEstablished, "CONTACT ESTABLISHED" },
+            { ObjectiveId.SurveyIslandRoute, "Follow the survey markers to the relay, then return to the cove" },
         };
 
         public static string CurrentText
