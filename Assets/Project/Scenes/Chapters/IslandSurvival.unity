@@ -217,6 +217,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.IslandSurvivalEpisode
   player: {fileID: 55854454}
+  cratePrefab: {fileID: 8442216371087501922, guid: e96c7d6fb5990be4f9372bce7b6763ce, type: 3}
+  wreckPrefab: {fileID: -6689036041284674117, guid: 44e039a3a9584b64984062128712ff98, type: 3}
+  radioPrefab: {fileID: 6923842676850223981, guid: 1b79d030b97482149b07cc3a4d486359, type: 3}
 --- !u!4 &1164042508
 Transform:
   m_ObjectHideFlags: 0

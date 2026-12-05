@@ -9,8 +9,8 @@ namespace SilentSignal
 
         static readonly Dictionary<ObjectiveId, string> Texts = new Dictionary<ObjectiveId, string>
         {
-            { ObjectiveId.FindRouteInland, "Find a route inland toward the tower" },
-            { ObjectiveId.FindMapPiece, "Find the missing map section" },
+            { ObjectiveId.FindRouteInland, "Follow the beach exit to the field camp" },
+            { ObjectiveId.FindMapPiece, "Open the field storage box for the first map section" },
             { ObjectiveId.CrossValley, "Cross the valley by the marked route" },
             { ObjectiveId.ReachLab, "Reach the research laboratory" },
             { ObjectiveId.RecoverMapAndCard, "Recover the full map and the base access card" },
@@ -18,12 +18,24 @@ namespace SilentSignal
             { ObjectiveId.ReachBase, "Follow the lit path to the communication base" },
             { ObjectiveId.SendDistress, "Repair the radio and send the distress call" },
             { ObjectiveId.ContactEstablished, "CONTACT ESTABLISHED" },
-            { ObjectiveId.SurveyIslandRoute, "Follow the survey markers to the relay, then return to the cove" },
+            { ObjectiveId.FindIslandSurvey, "Search the field crate beside the wreck" },
+            { ObjectiveId.ReviewIslandSurvey, "Use the clues to choose an entrance in your notebook [M]" },
+            { ObjectiveId.FindSurveyClues, "Find the damage report and pump log" },
+            { ObjectiveId.ReachSpillway, "Follow the verified route to the Spillway Door" },
+            { ObjectiveId.RestoreStationRelay, "Find the maintenance instructions and power the antenna relay" },
+            { ObjectiveId.TuneStationRadio, "Read the channel log and send a distress call" },
+            { ObjectiveId.ReturnToRescueCove, "Return to the wreck cove and light the signal lamp" },
+            { ObjectiveId.BoardRescueBoat, "Follow the answering light to the landing point" },
         };
 
         public static string CurrentText
         {
-            get { string t; return Texts.TryGetValue(Current, out t) ? t : ""; }
+            get
+            {
+                if (Current == ObjectiveId.FindMapPiece && Inventory.Has(ItemId.MapPiece1))
+                    return "Leave the field camp with the first map section";
+                return Texts.TryGetValue(Current, out string text) ? text : "";
+            }
         }
 
         public static void Set(ObjectiveId id)

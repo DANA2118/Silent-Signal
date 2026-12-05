@@ -11,6 +11,7 @@ namespace SilentSignal
     {
         public ChapterId chapter;
         public string scenePrefix = "Ch01";
+        [SerializeField] string environmentScene;
         public string chapterTitle = "";
         public ObjectiveId startObjective;
         public MonoBehaviour player;
@@ -22,14 +23,15 @@ namespace SilentSignal
             IChapterPlayer controlledPlayer = ChapterPlayerLookup.From(player);
             if (controlledPlayer != null) controlledPlayer.SetControlEnabled(false);
 
+            string environment = string.IsNullOrEmpty(environmentScene) ? scenePrefix + "_Env" : environmentScene;
             foreach (string layer in layers)
             {
-                string sceneName = scenePrefix + "_" + layer;
+                string sceneName = layer == "Env" ? environment : scenePrefix + "_" + layer;
                 if (SceneManager.GetSceneByName(sceneName).isLoaded) continue;
                 yield return SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
             }
 
-            Scene env = SceneManager.GetSceneByName(scenePrefix + "_Env");
+            Scene env = SceneManager.GetSceneByName(environment);
             if (env.isLoaded) SceneManager.SetActiveScene(env);
 
             if (controlledPlayer == null)

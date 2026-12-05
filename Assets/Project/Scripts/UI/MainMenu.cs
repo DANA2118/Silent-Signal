@@ -54,19 +54,17 @@ namespace SilentSignal
             GUI.Label(new Rect(0, 360, w, 50), "You do not fight the island. You listen to it.", sub);
 
             if (GUI.Button(new Rect(w / 2 - 200, 520, 400, 80), "START", btn))
-            {
-                GameServices.ResetRun();
-                SceneLoader.LoadChapter(ChapterId.Beach);
-            }
-            if (GUI.Button(new Rect(w / 2 - 200, 620, 400, 80), "ISLAND SURVIVAL", btn))
-            {
-                GameServices.ResetRun();
-                SceneManager.LoadScene(IslandSurvivalEpisode.SceneName, LoadSceneMode.Single);
-            }
-            if (GUI.Button(new Rect(w / 2 - 200, 720, 400, 80), "QUIT", btn))
+                StartStory();
+            if (GUI.Button(new Rect(w / 2 - 200, 620, 400, 80), "QUIT", btn))
             {
                 Application.Quit();
             }
+        }
+
+        void StartStory()
+        {
+            GameServices.ResetRun();
+            SceneManager.LoadScene(IslandSurvivalEpisode.SceneName, LoadSceneMode.Single);
         }
     }
 }
