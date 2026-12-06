@@ -92,5 +92,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Project/Scenes/Chapters/Ch07_Puzzle.unity
     guid: 12a376da4bc095742bc4fb5ece312959
+  - enabled: 1
+    path: Assets/Project/Scenes/Chapters/IslandSurvival.unity
+    guid: 8eb2fb9814444c5a9fb45a86f825ff2e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

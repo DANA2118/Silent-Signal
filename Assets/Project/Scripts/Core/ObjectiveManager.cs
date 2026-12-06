@@ -9,8 +9,8 @@ namespace SilentSignal
 
         static readonly Dictionary<ObjectiveId, string> Texts = new Dictionary<ObjectiveId, string>
         {
-            { ObjectiveId.FindRouteInland, "Find a route inland toward the tower" },
-            { ObjectiveId.FindMapPiece, "Find the missing map section" },
+            { ObjectiveId.FindRouteInland, "Follow the beach exit to the field camp" },
+            { ObjectiveId.FindMapPiece, "Open the field storage box for the first map section" },
             { ObjectiveId.CrossValley, "Cross the valley by the marked route" },
             { ObjectiveId.ReachLab, "Reach the research laboratory" },
             { ObjectiveId.RecoverMapAndCard, "Recover the full map and the base access card" },
@@ -18,11 +18,22 @@ namespace SilentSignal
             { ObjectiveId.ReachBase, "Follow the lit path to the communication base" },
             { ObjectiveId.SendDistress, "Repair the radio and send the distress call" },
             { ObjectiveId.ContactEstablished, "CONTACT ESTABLISHED" },
+            { ObjectiveId.FindIslandSurvey, "Search the field crate beside the wreck" },
+            { ObjectiveId.ReviewIslandSurvey, "Use the clues to choose an entrance in your notebook [M]" },
+            { ObjectiveId.FindSurveyClues, "Find the damage report and pump log" },
+            { ObjectiveId.ReachSpillway, "Find the red doorway at the end of the bridge" },
+            { ObjectiveId.TraverseTunnel, "Follow the tunnel to the inland exit" },
+            { ObjectiveId.TunnelExitReached, "Inland exit reached" },
         };
 
         public static string CurrentText
         {
-            get { string t; return Texts.TryGetValue(Current, out t) ? t : ""; }
+            get
+            {
+                if (Current == ObjectiveId.FindMapPiece && Inventory.Has(ItemId.MapPiece1))
+                    return "Leave the field camp with the first map section";
+                return Texts.TryGetValue(Current, out string text) ? text : "";
+            }
         }
 
         public static void Set(ObjectiveId id)

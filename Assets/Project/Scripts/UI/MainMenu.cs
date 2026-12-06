@@ -1,15 +1,41 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace SilentSignal
 {
     /// <summary>Placeholder menu (OnGUI). Member C replaces it with a proper Canvas menu.</summary>
+    [DefaultExecutionOrder(-1000)]
     public class MainMenu : MonoBehaviour
     {
         void Start()
         {
+            Scene menuScene = gameObject.scene;
+            if (SceneManager.GetActiveScene() != menuScene)
+            {
+                // The editor can enter Play mode with the menu open beside a chapter.
+                // Keep the menu and its camera out of the chapter play session.
+                DeactivateSceneRoots(menuScene);
+                return;
+            }
+
+            // When Play starts from the menu, stop any chapter opened alongside it
+            // before its loader can start, lock the cursor, or show the gameplay HUD.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene != menuScene)
+                    DeactivateSceneRoots(scene);
+            }
+
             GameHUD.Show = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+        }
+
+        static void DeactivateSceneRoots(Scene scene)
+        {
+            foreach (GameObject root in scene.GetRootGameObjects())
+                root.SetActive(false);
         }
 
         void OnGUI()
@@ -28,14 +54,17 @@ namespace SilentSignal
             GUI.Label(new Rect(0, 360, w, 50), "You do not fight the island. You listen to it.", sub);
 
             if (GUI.Button(new Rect(w / 2 - 200, 520, 400, 80), "START", btn))
-            {
-                GameServices.ResetRun();
-                SceneLoader.LoadChapter(ChapterId.Beach);
-            }
+                StartStory();
             if (GUI.Button(new Rect(w / 2 - 200, 620, 400, 80), "QUIT", btn))
             {
                 Application.Quit();
             }
+        }
+
+        void StartStory()
+        {
+            GameServices.ResetRun();
+            SceneManager.LoadScene(IslandSurvivalEpisode.SceneName, LoadSceneMode.Single);
         }
     }
 }

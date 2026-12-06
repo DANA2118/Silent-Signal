@@ -7,13 +7,18 @@ namespace SilentSignal
     public class PuzzleTerminal : PuzzleBase, IInteractable
     {
         public string displayName = "Puzzle terminal";
+        [SerializeField] string interactionPrompt;
         public ItemId rewardItem = ItemId.None;
         public bool restoresNetwork;
         public ObjectiveId objectiveAfterSolve = ObjectiveId.None;
 
         public string Prompt
         {
-            get { return Solved ? displayName + " (done)" : "Use " + displayName + " (placeholder puzzle)"; }
+            get
+            {
+                if (Solved) return displayName + " (done)";
+                return string.IsNullOrEmpty(interactionPrompt) ? "Use " + displayName : interactionPrompt;
+            }
         }
 
         public void Interact()

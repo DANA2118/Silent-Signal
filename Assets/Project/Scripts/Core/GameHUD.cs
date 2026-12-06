@@ -13,12 +13,15 @@ namespace SilentSignal
         string toast = ""; float toastUntil;
         string subtitle = ""; float subtitleUntil;
         GUIStyle label, centerStyle, big, tiny;
+        Transform mapMarker, exitMarker;
+        Transform playerMarker;
 
         void OnEnable()
         {
             GameEvents.OnToast += HandleToast;
             GameEvents.OnSubtitle += HandleSubtitle;
             GameEvents.OnContactEstablished += HandleContact;
+            GameEvents.OnChapterStarted += SetChapterMarkers;
         }
 
         void OnDisable()
@@ -26,11 +29,73 @@ namespace SilentSignal
             GameEvents.OnToast -= HandleToast;
             GameEvents.OnSubtitle -= HandleSubtitle;
             GameEvents.OnContactEstablished -= HandleContact;
+            GameEvents.OnChapterStarted -= SetChapterMarkers;
         }
 
         void HandleToast(string t) { toast = t; toastUntil = Time.unscaledTime + 3f; }
         void HandleSubtitle(string t, float s) { subtitle = t; subtitleUntil = Time.unscaledTime + s; }
         void HandleContact() { finished = true; }
+
+        void SetChapterMarkers(ChapterId chapter)
+        {
+            mapMarker = null;
+            exitMarker = null;
+            playerMarker = ChapterPlayerLookup.Find()?.RootTransform;
+            if (chapter != ChapterId.Beach && chapter != ChapterId.Camp) return;
+
+            foreach (var exit in FindObjectsByType<ChapterExitTrigger>())
+            {
+                if (exit.current != chapter) continue;
+                exitMarker = exit.transform;
+                break;
+            }
+
+            if (chapter == ChapterId.Camp)
+            {
+                foreach (var terminal in FindObjectsByType<PuzzleTerminal>())
+                    if (terminal.rewardItem == ItemId.MapPiece1) mapMarker = terminal.transform;
+            }
+        }
+
+        void DrawWaypoint(float width)
+        {
+            var episode = IslandSurvivalEpisode.Active;
+            if (episode != null)
+            {
+                if (episode.TryGetWaypoint(out Transform episodeTarget, out string episodeTitle))
+                    DrawBearing(width, episodeTarget, episodeTitle, ChapterPlayerLookup.Find()?.RootTransform);
+                return;
+            }
+
+            Transform target;
+            string title;
+            switch (ObjectiveManager.Current)
+            {
+                case ObjectiveId.FindRouteInland:
+                    target = exitMarker;
+                    title = "FIELD CAMP EXIT";
+                    break;
+                case ObjectiveId.FindMapPiece:
+                    target = Inventory.Has(ItemId.MapPiece1) ? exitMarker : mapMarker;
+                    title = target == exitMarker ? "CAMP EXIT" : "FIELD STORAGE BOX";
+                    break;
+                default:
+                    return;
+            }
+            DrawBearing(width, target, title, playerMarker);
+        }
+
+        void DrawBearing(float width, Transform target, string title, Transform player)
+        {
+            Camera camera = Camera.main;
+            if (target == null || player == null || camera == null) return;
+            Vector3 direction = Vector3.ProjectOnPlane(target.position - player.position, Vector3.up);
+            Vector3 forward = Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up);
+            float angle = Vector3.SignedAngle(forward, direction, Vector3.up);
+            string bearing = Mathf.Abs(angle) < 25f ? "ahead" : Mathf.Abs(angle) > 150f ? "behind" : angle < 0f ? "left" : "right";
+            Draw(new Rect(width * 0.5f - 260f, 70f, 520f, 42f),
+                $"{title}  ·  {Mathf.RoundToInt(direction.magnitude)} m  ·  {bearing}", centerStyle);
+        }
 
         void EnsureStyles()
         {
@@ -54,7 +119,7 @@ namespace SilentSignal
 
         void OnGUI()
         {
-            if (!Show) return;
+            if (!Show || (IslandSurvivalEpisode.Active != null && IslandSurvivalEpisode.Active.NotebookOpen)) return;
             EnsureStyles();
             float s = Screen.height / 1080f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
@@ -63,9 +128,17 @@ namespace SilentSignal
             if (finished)
             {
                 GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.blackTexture);
-                Draw(new Rect(0, h / 2 - 160, w, 90), "SIGNAL ESTABLISHED", big);
-                Draw(new Rect(0, h / 2 - 70, w, 90), "LOCATION CONFIRMED", big);
-                Draw(new Rect(0, h / 2 + 20, w, 90), "RESCUE DISPATCHED", big);
+                if (IslandSurvivalEpisode.IsLoaded)
+                {
+                    Draw(new Rect(0, h / 2 - 95, w, 90), "RESCUE CREW ARRIVED", big);
+                    Draw(new Rect(0, h / 2 - 5, w, 90), "YOU MADE IT OFF THE ISLAND", centerStyle);
+                }
+                else
+                {
+                    Draw(new Rect(0, h / 2 - 160, w, 90), "SIGNAL ESTABLISHED", big);
+                    Draw(new Rect(0, h / 2 - 70, w, 90), "LOCATION CONFIRMED", big);
+                    Draw(new Rect(0, h / 2 + 20, w, 90), "RESCUE DISPATCHED", big);
+                }
                 return;
             }
 
@@ -73,6 +146,7 @@ namespace SilentSignal
 
             string obj = ObjectiveManager.CurrentText;
             if (obj != "") Draw(new Rect(30, 24, 1100, 40), "OBJECTIVE:  " + obj, label);
+            DrawWaypoint(w);
 
             if (!string.IsNullOrEmpty(Interactor.CurrentPrompt))
                 Draw(new Rect(w / 2 - 450, h / 2 + 60, 900, 40), "[E]  " + Interactor.CurrentPrompt, centerStyle);
@@ -86,7 +160,7 @@ namespace SilentSignal
             string inv = Inventory.ListText();
             if (inv != "") Draw(new Rect(30, h - 90, 1300, 30), "ITEMS: " + inv, tiny);
 
-            if (Application.isEditor || Debug.isDebugBuild)
+            if (!IslandSurvivalEpisode.IsLoaded && (Application.isEditor || Debug.isDebugBuild))
                 Draw(new Rect(30, h - 50, 1500, 30),
                     "DEBUG  F1-F7 jump to chapter | F8 all items | F9 restore power | Esc free mouse | F flashlight | E interact", tiny);
         }

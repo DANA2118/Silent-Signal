@@ -22,6 +22,11 @@ namespace SilentSignal
             return allowed[j * n + i];
         }
 
+        public bool Allows(Vector3 position)
+        {
+            return allowed == null || allowed.Length != n * n || !isActiveAndEnabled || Ok(position.x, position.z);
+        }
+
         void LateUpdate()
         {
             if (allowed == null || allowed.Length != n * n) return;
@@ -39,7 +44,18 @@ namespace SilentSignal
             if (Ok(p.x, last.z)) q = new Vector3(p.x, p.y, last.z);
             else if (Ok(last.x, p.z)) q = new Vector3(last.x, p.y, p.z);
             else q = new Vector3(last.x, p.y, last.z);
-            player.Teleport(q, player.RootTransform.rotation);
+            Transform root = player.RootTransform;
+            if (root.TryGetComponent(out CharacterController controller) && controller.enabled)
+            {
+                // Correct the boundary position without resetting the player's look or movement.
+                controller.enabled = false;
+                root.position = q;
+                controller.enabled = true;
+            }
+            else
+            {
+                player.Teleport(q, root.rotation);
+            }
         }
     }
 }

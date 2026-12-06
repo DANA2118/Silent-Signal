@@ -127,47 +127,47 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2629870666322529723, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 3285384239399467904, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_Name
-      value: Player
+      value: PlayerRig
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalPosition.y
       value: 0.1
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalRotation.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalRotation.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2921853471064852941, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+    - target: {fileID: 4685447487314516022, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
@@ -175,18 +175,18 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
 --- !u!114 &369322922 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5526048882162327060, guid: ea5bb38ce3c603448b1e69c0d81ed559, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6103109523224005134, guid: a4142941e7b3d1f4282fd4a0a5d7459d, type: 3}
   m_PrefabInstance: {fileID: 369322921}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5eeefe9758837b4a89f5d4e70d270d3, type: 3}
+  m_Script: {fileID: 11500000, guid: 0e580005e8b407b4fb7f067b97502ef9, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.PlayerController
+  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonController
 --- !u!1 &702672135
 GameObject:
   m_ObjectHideFlags: 0
@@ -218,6 +218,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.ChapterLoader
   chapter: 2
   scenePrefix: Ch02
+  environmentScene: Ch01_Env
   chapterTitle: 'Chapter 2: Abandoned Field Camp - Morning'
   startObjective: 2
   player: {fileID: 369322922}

@@ -7,16 +7,33 @@ namespace SilentSignal
     {
         public static string CurrentPrompt = "";
         public float range = 3f;
+        readonly RaycastHit[] hits = new RaycastHit[16];
+        Transform playerRoot;
+
+        void Awake()
+        {
+            var controller = GetComponentInParent<CharacterController>();
+            if (controller != null) playerRoot = controller.transform;
+        }
 
         void Update()
         {
             CurrentPrompt = "";
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            RaycastHit hit;
-            if (!Physics.Raycast(transform.position, transform.forward, out hit, range, ~0, QueryTriggerInteraction.Ignore)) return;
+            Collider closest = null;
+            float nearest = float.PositiveInfinity;
+            int count = Physics.RaycastNonAlloc(transform.position, transform.forward, hits, range, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = hits[i];
+                if (hit.distance >= nearest || (playerRoot != null && hit.collider.transform.IsChildOf(playerRoot))) continue;
+                closest = hit.collider;
+                nearest = hit.distance;
+            }
+            if (closest == null) return;
 
-            IInteractable target = hit.collider.GetComponentInParent<IInteractable>();
+            IInteractable target = closest.GetComponentInParent<IInteractable>();
             if (target == null) return;
 
             CurrentPrompt = target.Prompt;

@@ -16,8 +16,7 @@ namespace SilentSignal
     {
         None = 0,
         Flashlight,
-        Receiver,
-        MapPiece1,
+        MapPiece1 = 3,
         MapPiece2,
         MapPiece3,
         ProtectiveGear,
@@ -39,6 +38,12 @@ namespace SilentSignal
         RestorePower,
         ReachBase,
         SendDistress,
-        ContactEstablished
+        ContactEstablished,
+        FindIslandSurvey = 12,
+        ReviewIslandSurvey,
+        FindSurveyClues,
+        ReachSpillway,
+        TraverseTunnel = 17,
+        TunnelExitReached
     }
 }

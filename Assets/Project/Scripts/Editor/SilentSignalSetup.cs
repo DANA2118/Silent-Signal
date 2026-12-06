@@ -74,8 +74,7 @@ namespace SilentSignal.EditorTools
                 id = ChapterId.Beach, title = "Shipwreck Beach - Dawn", objective = ObjectiveId.FindRouteInland,
                 sunColor = new Color(1f, 0.62f, 0.42f), sunIntensity = 0.9f, sunEuler = new Vector3(8, -60, 0),
                 fog = new Color(0.62f, 0.66f, 0.78f), fogDensity = 0.012f, ambient = new Color(0.32f, 0.34f, 0.44f),
-                requiredItem = ItemId.Receiver, blockedMsg = "Find the receiver before leaving the beach.",
-                pickups = { P(ItemId.Flashlight, "Flashlight", 3, 8), P(ItemId.Receiver, "Damaged receiver", -3, 14) }
+                pickups = { P(ItemId.Flashlight, "Flashlight", 3, 8) }
             });
             list.Add(new Spec
             {

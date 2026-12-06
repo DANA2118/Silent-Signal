@@ -108,6 +108,15 @@ namespace SilentSignal
     /// <summary>Input wrapper: works with the new Input System and the old Input Manager.</summary>
     public static class Inp
     {
+        public static bool NotebookPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.M);
+#endif
+        }
+
         public static Vector2 Move()
         {
 #if ENABLE_INPUT_SYSTEM

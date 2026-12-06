@@ -9,6 +9,7 @@ namespace SilentSignal
         void Update()
         {
             if (!(Application.isEditor || Debug.isDebugBuild)) return;
+            if (IslandSurvivalEpisode.IsLoaded) return;
 
             for (int n = 1; n <= 7; n++)
             {
