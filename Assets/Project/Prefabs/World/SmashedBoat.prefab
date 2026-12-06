@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3087395390496859413
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5801330373487393073}
+  m_Layer: 0
+  m_Name: SmashedBoat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5801330373487393073
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3087395390496859413}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1968641955705005925}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &6031684508717912889
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5801330373487393073}
+    m_Modifications:
+    - target: {fileID: -7794453163633383754, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7794453163633383754, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9968f5a4261d7fd47b5f64a8d7a118e8, type: 2}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.3140973
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.39733508
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9464421
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.3228736
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3493099297019985010, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -3493099297019985010, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 21bf9f766df40a44f93b10cb10801da9, type: 2}
+    - target: {fileID: -1339045008684372250, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -1339045008684372250, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 1babbe4ea2326ed4ea6de2633f74c5f1, type: 2}
+    - target: {fileID: 136378599807128334, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 136378599807128334, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0009009c01c4fe0428457db8e46000c3, type: 2}
+    - target: {fileID: 1037976047178045648, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1037976047178045648, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 3c02027b0693fe8408614fb73d479903, type: 2}
+    - target: {fileID: 2107409826236812522, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_Name
+      value: SmashedBoat_Tysfjord
+      objectReference: {fileID: 0}
+    - target: {fileID: 6281755627986583245, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6281755627986583245, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 2bbcb5336a96f244db42d400dc770454, type: 2}
+    - target: {fileID: 6968616377556254972, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6968616377556254972, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4fa7b2bb2c4dd2e439db433ea46d6f03, type: 2}
+    - target: {fileID: 8208471997514214003, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8208471997514214003, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 701c78dcacd9eb14fb9350e76c4950e9, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 3150474306388093854, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+--- !u!4 &1968641955705005925 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3970243614316841892, guid: 660e9630095703f47a3dab8c6ecf413d, type: 3}
+  m_PrefabInstance: {fileID: 6031684508717912889}
+  m_PrefabAsset: {fileID: 0}

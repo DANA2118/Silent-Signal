@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e15a1b9229ad69149a153a190a0e5b96, type: 3}
+  m_Name: IslandAmbienceSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.World.IslandAmbienceSettings
+  environmentScene: Ch01_Env
+  wakeSite: {x: -120, y: 180}
+  skyShader: {fileID: 4800000, guid: 5cfe2b57b5a789e4a9bc23bf0579deef, type: 3}
+  oceanShader: {fileID: 4800000, guid: d832b3dcf391baa4bb51cd803b4b93c5, type: 3}
+  birdShader: {fileID: 4800000, guid: fa214d27a13c29145b660e4a250048b4, type: 3}
+  particleShader: {fileID: 4800000, guid: b7f3a3c48bb41d64e8453d4cd9f6ab6c, type: 3}
+  shoreShader: {fileID: 4800000, guid: 99a7dbf1c7b3c884586ecd95ef6f81ab, type: 3}
+  seaLevel: 227.4
+  wreckedBoat: {fileID: 3087395390496859413, guid: 15f8a4d3fc878ab4e9e21c4d35beb6f3, type: 3}
+  replaceSky: 1
+  skyZenith: {r: 0.2, g: 0.36, b: 0.6, a: 1}
+  skyHorizon: {r: 0.62, g: 0.68, b: 0.76, a: 1}
+  skyHorizonSun: {r: 1.15, g: 0.8, b: 0.52, a: 1}
+  sunColor: {r: 1.9, g: 1.25, b: 0.78, a: 1}
+  sunElevation: 14
+  sunAzimuth: -1
+  sunLightIntensity: 2
+  hazeAmount: 0.85
+  hazeFalloff: 14
+  sunDisk: 22
+  sunGlow: 1
+  cloudCover: 0.48
+  cloudSoftness: 0.32
+  cloudScale: 1.4
+  cloudOpacity: 0.9
+  cloudWind: {x: 0.012, y: 0.004}
+  cloudLight: {r: 1.25, g: 1.02, b: 0.9, a: 1}
+  cloudShadow: {r: 0.48, g: 0.48, b: 0.54, a: 1}
+  fogColor: {r: 0.62, g: 0.64, b: 0.68, a: 1}
+  fogDensity: 0.0011
+  ambientIntensity: 1.25
+  replaceOcean: 1
+  shallowColor: {r: 0.1, g: 0.42, b: 0.42, a: 1}
+  deepColor: {r: 0.012, g: 0.065, b: 0.1, a: 1}
+  scatterColor: {r: 0.1, g: 0.5, b: 0.42, a: 1}
+  clarity: 2.5
+  depthFade: 8
+  waves:
+  - {x: 1, y: 0.35, z: 0.12, w: 71}
+  - {x: 0.55, y: 1, z: 0.085, w: 37.3}
+  - {x: -0.6, y: 1, z: 0.06, w: 21.7}
+  - {x: 1, y: -0.85, z: 0.045, w: 11.3}
+  waveSpeed: 1
+  oceanRadius: 4000
+  oceanResolution: 256
+  shoreFoamDepth: 0.7
+  crestFoam: 0.6
+  shoreMapSize: 720
+  shoreMapResolution: 512
+  shoreline: 1
+  surfSound: {fileID: 8300000, guid: 4f8ac3e63b8bf754e84bdca1984f9d42, type: 3}
+  surfVolume: 0.85
+  birds: 1
+  coastGulls: 14
+  seaGulls: 14
+  flybyInterval: {x: 18, y: 40}
+  gullSize: 1.5
+  gullCalls: {fileID: 8300000, guid: dd7964298b8b5f54095746fd3b78bb74, type: 3}
+  gullCallVolume: 0.55
+  surf: 1
+  surfPoints: 26
+  surfRadius: 260
+  seaMist: 1
+  mistOpacity: 0.055
+  debris: 1
+  debrisCount: 14
+  upgradeGraphics: 1
+  cameraFarClip: 3200
+  postExposure: 0.3
+  contrast: 14
+  saturation: 8
+  whiteBalanceTemperature: 9
+  bloomIntensity: 0.55
+  vignette: 0.24
+  filmGrain: 0.12

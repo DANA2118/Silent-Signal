@@ -1,3 +1,6 @@
+#if SILENT_SIGNAL_LEGACY_TOOLS
+// Legacy one-time tool. Switched off because IslandSurvivalEpisode relies on fixed island positions.
+// To use it again, add SILENT_SIGNAL_LEGACY_TOOLS to Player Settings > Scripting Define Symbols.
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -315,3 +318,5 @@ namespace SilentSignal.EditorTools
         }
     }
 }
+
+#endif

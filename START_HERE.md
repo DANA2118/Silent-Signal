@@ -1,0 +1,34 @@
+# THE SILENT SIGNAL - START HERE
+
+## How to play / test (everyone, always the same)
+1. Pull `main`, open in Unity 6000.6.4f1.
+2. Menu: **Silent Signal > Project > Open Game For Editing**.
+3. Press Play. (Default Play mode starts from the Main Menu.)
+   Controls: WASD, Shift run, Space jump, E interact, M notebook.
+
+## The ONLY scenes that matter
+| Scene | What it is |
+|---|---|
+| Scenes/Menus/MainMenu | Title screen. START loads IslandSurvival |
+| Scenes/Chapters/IslandSurvival | The game: player + IslandSurvivalEpisode (story logic) |
+| Scenes/Chapters/Ch01_Env | The island (loaded automatically). DO NOT move/rebuild it: story uses fixed coordinates |
+| Scenes/_Legacy/* | Old chapter-layer work. Ignore. |
+
+## Code map
+| Script | Job |
+|---|---|
+| IslandSurvivalEpisode | Story flow: crate -> clues -> notebook -> spillway -> tunnel |
+| IslandSurveyNotebook | The notebook / map UI (M) |
+| IslandTunnelRoute, IslandSpillwayEntrance | Tunnel entrance and traversal |
+| FirstPersonController (+ FirstPersonBodyFix) | Player movement and first-person camera |
+| GameEvents, ObjectiveManager, Inventory | Event bus, objectives, items |
+
+## Who owns what
+- Danuka: player, systems  |  Manditha: world, art, effects  |  Dhanitha: puzzles, interiors, audio
+
+## Rules
+- Never edit the same scene at once. Tell the team before touching IslandSurvival or Ch01_Env.
+- Move/rename files only inside Unity (keeps links).
+
+## Credits
+tunnel.glb by pierre391 (CC BY 4.0). Add every third-party asset to Credits.md.
