@@ -24,5 +24,5 @@ Poisonous plants make the shortcut risky. An observant player can spot and take 
 - **Start** opens the shipwreck story on the actual island. Older chapter scenes are available in the editor for development.
 - The field crate, damage report, and pump log are playable. Aim at them and press **E**. Use **M** to reopen the notebook.
 - Explore separate survey and pump routes on the real island. Collect all three clues, choose the Spillway Door, and follow the marked path to the entrance.
-- The working Spillway Door leads to a service tunnel and lab. Read the maintenance card, power the relay, and use the channel log to contact rescue. Return to the cove, light its signal, and meet the rescue crew.
-- The full storm crossing, poisonous plants, and finished lab and cove art are planned.
+- The red doorway at the end of the bridge leads through the imported `tunnel.glb` scan by pierre391 (CC BY 4.0), to the inland landing above the tunnel. The current playable story ends at that landing.
+- The communication room, radio, rescue, and survival hazards are planned for later.

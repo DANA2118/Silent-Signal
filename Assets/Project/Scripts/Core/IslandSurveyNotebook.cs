@@ -117,7 +117,7 @@ namespace SilentSignal
             Paint(new Rect(playerPoint.x - 3, playerPoint.y - 3, 6, 6), new Color(0.85f, 0.29f, 0.12f));
             GUI.Label(new Rect(425, 120, 32, 30), "N ↑", caption);
             GUI.Label(new Rect(30, 567, 440, 30),
-                verified ? "Spillway verified · follow the yellow-green stakes" : "Survey outline · no verified route", caption);
+                verified ? "Spillway verified · find the red doorway by the bridge" : "Survey outline · no verified route", caption);
             bool close = GUI.Button(new Rect(745, 23, 165, 38), "Close  [M]");
             GUI.matrix = previous;
             GUI.depth = previousDepth;

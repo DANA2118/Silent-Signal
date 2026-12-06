@@ -21,11 +21,9 @@ namespace SilentSignal
             { ObjectiveId.FindIslandSurvey, "Search the field crate beside the wreck" },
             { ObjectiveId.ReviewIslandSurvey, "Use the clues to choose an entrance in your notebook [M]" },
             { ObjectiveId.FindSurveyClues, "Find the damage report and pump log" },
-            { ObjectiveId.ReachSpillway, "Follow the verified route to the Spillway Door" },
-            { ObjectiveId.RestoreStationRelay, "Find the maintenance instructions and power the antenna relay" },
-            { ObjectiveId.TuneStationRadio, "Read the channel log and send a distress call" },
-            { ObjectiveId.ReturnToRescueCove, "Return to the wreck cove and light the signal lamp" },
-            { ObjectiveId.BoardRescueBoat, "Follow the answering light to the landing point" },
+            { ObjectiveId.ReachSpillway, "Find the red doorway at the end of the bridge" },
+            { ObjectiveId.TraverseTunnel, "Follow the tunnel to the inland exit" },
+            { ObjectiveId.TunnelExitReached, "Inland exit reached" },
         };
 
         public static string CurrentText

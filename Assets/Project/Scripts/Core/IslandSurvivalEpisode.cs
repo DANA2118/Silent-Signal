@@ -13,30 +13,22 @@ namespace SilentSignal
         static readonly Vector2 CrateSite = new Vector2(-109.5f, 165f);
         static readonly Vector2 PostSite = new Vector2(-140f, 146f);
         static readonly Vector2 PumpSite = new Vector2(-96f, 138f);
-        static readonly Vector2 SpillwaySite = new Vector2(-74f, 134f);
-        static readonly Vector2 CoveSite = new Vector2(-114f, 170f);
+        static readonly Vector3 BridgeDoor = new Vector3(16.36f, 252.62f, -55.22f);
         static readonly Color Wood = new Color(0.44f, 0.33f, 0.22f);
 
         [SerializeField] MonoBehaviour player;
         [SerializeField] GameObject cratePrefab;
         [SerializeField] GameObject wreckPrefab;
-        [SerializeField] GameObject radioPrefab;
+        [SerializeField] GameObject tunnelPrefab;
 
         IChapterPlayer controlledPlayer;
         Pickup survey;
         Pickup damageReport;
         Pickup pumpLog;
         IslandSpillwayEntrance spillway;
-        IslandRelayLab lab;
+        IslandTunnelRoute tunnel;
         IslandLimit islandLimit;
-        Vector3 exitPosition;
-        Quaternion exitFacing;
-        Transform signalLamp, landing;
-        GameObject coveWalkway;
-        Light answeringLight;
-        bool insideLab;
         bool routeVerified;
-        bool stationEntered;
         IslandSurveyNotebook notebook;
         bool notebookOpen;
         bool readFirstSurvey;
@@ -57,6 +49,7 @@ namespace SilentSignal
         {
             GameEvents.OnItemCollected -= OnItemCollected;
             if (Active == this) Active = null;
+            tunnel?.Dispose();
             notebook?.Dispose();
         }
 
@@ -91,19 +84,16 @@ namespace SilentSignal
                 !TryGetGround(island.transform, WreckSite, out Vector3 wreckGround) ||
                 !TryGetGround(island.transform, CrateSite, out Vector3 crateGround) ||
                 !TryGetGround(island.transform, PostSite, out Vector3 postGround) ||
-                !TryGetGround(island.transform, PumpSite, out Vector3 pumpGround) ||
-                !TryGetGround(island.transform, SpillwaySite, out Vector3 spillwayGround) ||
-                !TryGetGround(island.transform, CoveSite, out Vector3 coveGround))
+                !TryGetGround(island.transform, PumpSite, out Vector3 pumpGround))
             {
                 ReportOpeningError("The survey route could not be placed on the island terrain.");
                 yield break;
             }
 
             islandLimit = FindAnyObjectByType<IslandLimit>();
-            BuildOpening(wreckGround, crateGround, postGround, pumpGround, spillwayGround);
+            BuildOpening(wreckGround, crateGround, postGround, pumpGround);
             MarkRoutes(island.transform);
-            BuildRescueCove(coveGround, wakeGround);
-            lab = new IslandRelayLab(transform, this, radioPrefab);
+            tunnel = new IslandTunnelRoute(transform, tunnelPrefab, island, islandLimit, controlledPlayer);
             Vector3 facing = Vector3.ProjectOnPlane(crateGround - wakeGround, Vector3.up);
             controlledPlayer.Teleport(wakeGround + Vector3.up * 0.15f, Quaternion.LookRotation(facing));
             ObjectiveManager.Set(ObjectiveId.FindIslandSurvey);
@@ -140,59 +130,10 @@ namespace SilentSignal
                 new Vector2(-134, 146), new Vector2(-126, 144), new Vector2(-118, 144),
                 new Vector2(-112, 140), new Vector2(-104, 140)
             };
-            var spillwayTrail = new[]
-            {
-                new Vector2(-92, 138), new Vector2(-86, 138), new Vector2(-80, 138), new Vector2(-76, 134)
-            };
             MarkTrail(island, surveyTrail, new Color(0.96f, 0.65f, 0.24f));
             MarkTrail(island, pumpTrail, new Color(0.62f, 0.85f, 0.88f));
-            MarkTrail(island, spillwayTrail, new Color(0.76f, 0.83f, 0.41f));
 
-            MarkPlank(island, new Vector2(-94f, 138f), new Vector2(-90f, 138f));
             MarkPlank(island, new Vector2(-114f, 140f), new Vector2(-118f, 144f));
-            BuildCoveWalkway(island);
-        }
-
-        void BuildCoveWalkway(Transform island)
-        {
-            // The old service walkway links the pump trail directly back to the cove.
-            var sites = new[] { new Vector2(-100, 144), new Vector2(-102, 146), new Vector2(-104, 150),
-                new Vector2(-108, 154), new Vector2(-108, 158), new Vector2(-110, 162), new Vector2(-112, 166) };
-            var deck = new Vector3[sites.Length];
-            for (int i = 0; i < sites.Length; i++)
-                if (!TryGetGround(island, sites[i], out deck[i])) return;
-
-            for (int i = 0; i < sites.Length - 1; i++)
-            {
-                float high = Mathf.Max(deck[i].y, deck[i + 1].y);
-                Vector2 delta = sites[i + 1] - sites[i];
-                Vector2 across = new Vector2(-delta.y, delta.x).normalized * 0.65f;
-                for (int step = 0; step <= 8; step++)
-                {
-                    Vector2 site = Vector2.Lerp(sites[i], sites[i + 1], step / 8f);
-                    for (int side = -1; side <= 1; side++)
-                        if (TryGetGround(island, site + across * side, out Vector3 hit))
-                            high = Mathf.Max(high, hit.y);
-                }
-                deck[i].y = Mathf.Max(deck[i].y, high + 0.08f);
-                deck[i + 1].y = Mathf.Max(deck[i + 1].y, high + 0.08f);
-            }
-
-            for (int i = 1; i < deck.Length; i++)
-                deck[i].y = Mathf.Max(deck[i].y, deck[i - 1].y - Vector2.Distance(sites[i], sites[i - 1]) * 0.29f);
-            for (int i = deck.Length - 2; i >= 0; i--)
-                deck[i].y = Mathf.Max(deck[i].y, deck[i + 1].y - Vector2.Distance(sites[i], sites[i + 1]) * 0.29f);
-            coveWalkway = new GameObject("Retractable cove service walk");
-            coveWalkway.transform.SetParent(transform, false);
-            for (int i = 0; i < deck.Length - 1; i++)
-                BuildPlank(deck[i], deck[i + 1], 1.85f).transform.SetParent(coveWalkway.transform, true);
-
-            if (TryGetGround(island, new Vector2(-98f, 142f), out Vector3 pumpRamp))
-                BuildPlank(pumpRamp, deck[0], 1.85f).transform.SetParent(coveWalkway.transform, true);
-            if (TryGetGround(island, new Vector2(-113f, 168f), out Vector3 coastRamp))
-                BuildPlank(deck[deck.Length - 1], coastRamp, 1.85f).transform.SetParent(coveWalkway.transform, true);
-            AddSign("COVE  /  SERVICE WALK", deck[0] + new Vector3(0f, 1.1f, 0f), 140f);
-            coveWalkway.SetActive(false);
         }
 
         void MarkPlank(Transform island, Vector2 start, Vector2 end)
@@ -202,7 +143,7 @@ namespace SilentSignal
             BuildPlank(from, to, 1.5f);
         }
 
-        GameObject BuildPlank(Vector3 from, Vector3 to, float width)
+        void BuildPlank(Vector3 from, Vector3 to, float width)
         {
             var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
             plank.name = "Service plank over the rock lip";
@@ -210,8 +151,7 @@ namespace SilentSignal
             Quaternion slope = Quaternion.LookRotation(to - from);
             plank.transform.SetPositionAndRotation((from + to) / 2f - slope * Vector3.up * 0.02f, slope);
             plank.transform.localScale = new Vector3(width, 0.22f, Vector3.Distance(from, to) + 0.55f);
-            IslandRelayLab.ColorBlock(plank.GetComponent<Renderer>(), Wood);
-            return plank;
+            ColorBlock(plank.GetComponent<Renderer>(), Wood);
         }
 
         void MarkTrail(Transform island, Vector2[] path, Color paint)
@@ -225,11 +165,11 @@ namespace SilentSignal
                 var cap = PlaceProp("Trail blaze", stake.transform.position + Vector3.up * 0.3f,
                     new Vector3(0.18f, 0.16f, 0.18f), 0f, null);
                 cap.GetComponent<BoxCollider>().enabled = false;
-                IslandRelayLab.ColorBlock(cap.GetComponent<Renderer>(), paint);
+                ColorBlock(cap.GetComponent<Renderer>(), paint);
             }
         }
 
-        void BuildOpening(Vector3 wreckGround, Vector3 crateGround, Vector3 postGround, Vector3 pumpGround, Vector3 spillwayGround)
+        void BuildOpening(Vector3 wreckGround, Vector3 crateGround, Vector3 postGround, Vector3 pumpGround)
         {
             var wreck = PlaceProp("Stranded boat", wreckGround, new Vector3(4.4f, 1.2f, 1.9f), 35f, wreckPrefab);
             wreck.transform.rotation *= Quaternion.Euler(0f, 0f, 8f);
@@ -246,45 +186,15 @@ namespace SilentSignal
             pumpLog = AddClue(pump, ItemId.MapPiece3, "pump log", "Take pump log", ItemId.MapPiece1);
             AddSign("PUMP LOG", pumpGround + new Vector3(0f, 1.18f, 0.37f));
 
-            var steel = new Color(0.25f, 0.37f, 0.39f);
-            var entrance = PlaceProp("Spillway Door", spillwayGround, new Vector3(1.65f, 2.35f, 0.32f), 90f, null);
-            IslandRelayLab.ColorBlock(entrance.GetComponent<Renderer>(), steel);
+            var entrance = new GameObject("Bridge tunnel entrance");
+            entrance.transform.SetParent(transform, false);
+            entrance.transform.SetPositionAndRotation(BridgeDoor, Quaternion.LookRotation(IslandTunnelRoute.Inland));
+            entrance.AddComponent<BoxCollider>().size = new Vector3(1.65f, 2.45f, 0.12f);
             spillway = entrance.AddComponent<IslandSpillwayEntrance>();
             spillway.Episode = this;
-            var concrete = new Color(0.51f, 0.51f, 0.45f);
-            foreach (float edge in new[] { -1.05f, 1.05f })
-            {
-                var postFrame = PlaceProp("Sluice wall", spillwayGround + new Vector3(0.48f, 0f, edge),
-                    new Vector3(1.25f, 2.54f, 0.35f), 0f, null);
-                IslandRelayLab.ColorBlock(postFrame.GetComponent<Renderer>(), concrete);
-            }
-            var lintel = PlaceProp("Sluice lintel", spillwayGround + new Vector3(0.48f, 2.26f, 0f),
-                new Vector3(1.25f, 0.38f, 2.45f), 0f, null);
-            IslandRelayLab.ColorBlock(lintel.GetComponent<Renderer>(), concrete);
-            AddSign("STATION SEVEN  /  SPILLWAY", spillwayGround + new Vector3(-0.17f, 2.44f, 0f), 90f);
 
             Vector3 tower = GameObject.Find("Tower")?.transform.position ?? new Vector3(10f, 0f, 52f);
-            notebook = new IslandSurveyNotebook(islandLimit, wreckGround, tower, postGround, pumpGround, spillwayGround);
-        }
-
-        void BuildRescueCove(Vector3 ground, Vector3 wakeGround)
-        {
-            var lamp = PlaceProp("Cove signal lamp", ground, new Vector3(0.42f, 1.1f, 0.42f), 0f, null);
-            signalLamp = lamp.transform;
-            IslandRelayLab.ColorBlock(lamp.GetComponent<Renderer>(), new Color(0.55f, 0.38f, 0.21f));
-            AddSign("SIGNAL LAMP", ground + new Vector3(0f, 1.24f, 0.25f));
-            IslandRelayLab.Bind(lamp, () => ObjectiveManager.Current == ObjectiveId.ReturnToRescueCove && !insideLab
-                ? "Light the signal lamp" : "", LightSignal);
-
-            var point = PlaceProp("Rescue landing", wakeGround + new Vector3(0f, -0.05f, 0f),
-                new Vector3(0.4f, 0.85f, 0.4f), 0f, null);
-            landing = point.transform;
-            answeringLight = point.AddComponent<Light>();
-            answeringLight.color = new Color(1f, 0.76f, 0.35f);
-            answeringLight.range = 6f;
-            answeringLight.intensity = 0f;
-            point.SetActive(false);
-            IslandRelayLab.Bind(point, () => ObjectiveManager.Current == ObjectiveId.BoardRescueBoat ? "Meet the rescue crew" : "", FinishRescue);
+            notebook = new IslandSurveyNotebook(islandLimit, wreckGround, tower, postGround, pumpGround, BridgeDoor);
         }
 
         static Pickup AddClue(GameObject prop, ItemId item, string label, string prompt, ItemId required = ItemId.None)
@@ -405,77 +315,39 @@ namespace SilentSignal
                     break;
                 case SurveyEntrance.Spillway:
                     routeVerified = true;
-                    routeFeedback = "Route verified. The Spillway Door is your way in.";
+                    routeFeedback = "Route verified. Find the red doorway at the end of the bridge.";
                     ObjectiveManager.Set(ObjectiveId.ReachSpillway);
                     break;
             }
         }
 
-        public string SpillwayPrompt
-        {
-            get
-            {
-                return routeVerified ? "Open the Spillway Door and enter" : "Verify the route in the notebook first";
-            }
-        }
+        public string SpillwayPrompt => routeVerified ? "Enter the bridge tunnel" : "Verify the route in the notebook first";
 
         public void ReachSpillway()
         {
-            if (!routeVerified || insideLab) return;
-            exitPosition = controlledPlayer.RootTransform.position;
-            exitFacing = Quaternion.Euler(0f, controlledPlayer.RootTransform.eulerAngles.y + 180f, 0f);
-            insideLab = true;
-            lab.SetVisible(true);
-            if (islandLimit != null) islandLimit.enabled = false;
-            controlledPlayer.Teleport(lab.EntryPoint, Quaternion.identity);
-            if (stationEntered) return;
-            stationEntered = true;
-            ObjectiveManager.Set(ObjectiveId.RestoreStationRelay);
-            GameEvents.Toast("Station Seven service tunnel");
+            if (!routeVerified || tunnel == null || tunnel.Inside) return;
+            if (!tunnel.Enter())
+            {
+                GameEvents.Toast("The tunnel model or its inland landing could not be loaded.");
+                return;
+            }
+            ObjectiveManager.Set(ObjectiveId.TraverseTunnel);
         }
 
-        public void ExitLab()
+        static void ColorBlock(Renderer renderer, Color color)
         {
-            if (!insideLab) return;
-            controlledPlayer.Teleport(exitPosition, exitFacing);
-            if (islandLimit != null) islandLimit.enabled = true;
-            lab.SetVisible(false);
-            insideLab = false;
-        }
-
-        public void DistressAcknowledged()
-        {
-            if (coveWalkway != null) coveWalkway.SetActive(true);
-            ObjectiveManager.Set(ObjectiveId.ReturnToRescueCove);
-            GameEvents.Subtitle("RESCUE WATCH: We hear you, Station Seven. Take the service walk back to the wreck cove and light the signal lamp.", 8f);
-        }
-
-        void LightSignal()
-        {
-            ObjectiveManager.Set(ObjectiveId.BoardRescueBoat);
-            IslandRelayLab.ColorBlock(signalLamp.GetComponent<Renderer>(), new Color(1f, 0.76f, 0.33f));
-            landing.gameObject.SetActive(true);
-            answeringLight.intensity = 3f;
-            GameEvents.Toast("An answering light appears by the landing.");
-        }
-
-        void FinishRescue()
-        {
-            ObjectiveManager.Set(ObjectiveId.ContactEstablished);
-            GameEvents.ContactEstablished();
-            controlledPlayer.SetControlEnabled(false);
-            StartCoroutine(ReturnToMenuAfterRescue());
-        }
-
-        IEnumerator ReturnToMenuAfterRescue()
-        {
-            yield return new WaitForSeconds(5f);
-            GameServices.ResetRun();
-            SceneLoader.LoadChapter(ChapterId.MainMenu);
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", color);
+            block.SetColor("_Color", color);
+            renderer.SetPropertyBlock(block);
         }
 
         void Update()
         {
+            if (tunnel != null && tunnel.Inside && tunnel.CheckExit())
+            {
+                ObjectiveManager.Set(tunnel.ReachedInland ? ObjectiveId.TunnelExitReached : ObjectiveId.ReachSpillway);
+            }
             if (notebook != null && Inventory.Has(ItemId.MapPiece1) && Inp.NotebookPressed())
                 SetNotebookOpen(!notebookOpen);
         }
@@ -513,7 +385,7 @@ namespace SilentSignal
             }
 
             if (!notebookOpen) return;
-            Vector3 mapPosition = insideLab ? spillway.transform.position : controlledPlayer.RootTransform.position;
+            Vector3 mapPosition = tunnel != null && tunnel.Inside ? spillway.transform.position : controlledPlayer.RootTransform.position;
             bool close = notebook.Draw(mapPosition, Inventory.Has(ItemId.MapPiece2),
                 Inventory.Has(ItemId.MapPiece3), routeVerified, routeFeedback, out SurveyEntrance choice);
             if (choice != SurveyEntrance.None) ChooseEntrance(choice);
@@ -538,23 +410,7 @@ namespace SilentSignal
                     break;
                 case ObjectiveId.ReachSpillway:
                     target = spillway.transform;
-                    title = "SPILLWAY DOOR";
-                    break;
-                case ObjectiveId.RestoreStationRelay:
-                case ObjectiveId.TuneStationRadio:
-                    if (!insideLab)
-                    {
-                        target = spillway.transform;
-                        title = "SPILLWAY DOOR";
-                    }
-                    break;
-                case ObjectiveId.ReturnToRescueCove:
-                    target = insideLab ? lab.Exit : signalLamp;
-                    title = insideLab ? "EXIT TO COAST" : "COVE SIGNAL LAMP";
-                    break;
-                case ObjectiveId.BoardRescueBoat:
-                    target = landing;
-                    title = "RESCUE LANDING";
+                    title = "BRIDGE TUNNEL";
                     break;
             }
             return target != null;

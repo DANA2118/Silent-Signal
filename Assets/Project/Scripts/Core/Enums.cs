@@ -43,9 +43,7 @@ namespace SilentSignal
         ReviewIslandSurvey,
         FindSurveyClues,
         ReachSpillway,
-        RestoreStationRelay = 17,
-        TuneStationRadio,
-        ReturnToRescueCove,
-        BoardRescueBoat
+        TraverseTunnel = 17,
+        TunnelExitReached
     }
 }
