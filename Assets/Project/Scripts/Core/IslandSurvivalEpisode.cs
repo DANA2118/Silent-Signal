@@ -8,7 +8,8 @@ namespace SilentSignal
     {
         public const string SceneName = "IslandSurvival";
         const string EnvironmentName = "Ch01_Env";
-        static readonly Vector2 WakeSite = new Vector2(-110f, 171f);
+        // Washed up on the rocks at the waterline, a few metres below the boat and the crate.
+        static readonly Vector2 WakeSite = new Vector2(-120f, 180f);
         static readonly Vector2 WreckSite = new Vector2(-112.8f, 166.6f);
         static readonly Vector2 CrateSite = new Vector2(-109.5f, 165f);
         static readonly Vector2 PostSite = new Vector2(-140f, 146f);

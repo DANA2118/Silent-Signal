@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddd1806cad996ec48b7b289b1a72e23c, type: 3}
+  m_Name: PlayerAudioSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.PlayerAudioSettings
+  sandSteps: {fileID: 8300000, guid: c45db0da7437e0448be781749303cc7d, type: 3}
+  rockSteps: {fileID: 8300000, guid: 96bc9c3dc378d3341a0fe02e9e1400df, type: 3}
+  grassSteps: {fileID: 8300000, guid: 40d28af76dcd59b43a1c222d6e041016, type: 3}
+  water: {fileID: 0}
+  jump: {fileID: 8300000, guid: 4ef6dae0d1bdc3a43a239fe3880618b9, type: 3}
+  land: {fileID: 8300000, guid: f4a6d281ba697194f965e5088fe78a50, type: 3}
+  breathing: {fileID: 8300000, guid: 50b3d9711df3b0748821c94037ed58a4, type: 3}
+  skinWoundsShader: {fileID: 4800000, guid: 97ea905a857d09941b93b3dfe43f653b, type: 3}
+  scratches: 1
+  skinShader: {fileID: 4800000, guid: de1904114125d894e8ae80d3beafc3e2, type: 3}
+  skinGloss: {fileID: 2800000, guid: 49fc97ea7b626c44eac28f0c418ebfff, type: 3}
+  startWetness: 0.75
+  dryTime: 240
+  stepVolume: 0.55
+  runStepVolume: 0.8
+  jumpVolume: 0.55
+  landVolume: 0.75
+  wadeVolume: 0.6
+  breathVolume: 0.35
+  stride: {x: 0.72, y: 1.2}
+  breathAfter: 5

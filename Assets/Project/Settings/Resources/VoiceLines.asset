@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 881e0f3f18406df469b5a43142735e42, type: 3}
+  m_Name: VoiceLines
+  m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.VoiceLines
+  lines:
+  - file: VO_Ch01_01_BoatWashedUp
+    text: The boat... Maybe something from it washed up too.
+    direction: Quiet, hoarse, still dazed. Half to himself, a small spark of hope at the end.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_02_MyBoat
+    text: My boat... the wheelhouse is smashed in. The radio's crushed under all of it. I can't call anyone from here.
+    direction: Shocked, breath catching. Slow on 'My boat...', flatter and defeated on the radio; the last sentence quiet, the realisation sinking in.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_03_FieldCrate
+    text: This crate isn't from my boat. Sealed, like field equipment... Someone works on this island.
+    direction: Puzzled, then curious. Thinking aloud; 'Someone works on this island' with dawning hope.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_04_SurveyMarker
+    text: A survey marker. There's something pinned to it in a plastic sleeve.
+    direction: Focused, a little out of breath. Noticing details.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_05_PumpBox
+    text: A maintenance box by the old pipes. Whoever ran the pumps kept records.
+    direction: Thinking aloud, steady. Slightly more confident now.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_06_TunnelAir
+    text: Cold air is coming out of that doorway. The tunnel must run under the hill.
+    direction: Wary, quieter. A shiver in 'Cold air'.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_07_DontWander
+    text: I shouldn't wander off yet. Whatever washed up by the boat might help me.
+    direction: Tired, reminding himself. Soft, under the breath.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_08_FindStation
+    text: If I can find the way into that station, I might be able to call for help.
+    direction: Determined but weary. Hope is the point of the line.
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_09_Mayday
+    text: Mayday. This is Station Seven. I am stranded on the island. Can anyone hear me?
+    direction: 'Into a radio handset: urgent, strained, words clipped by fatigue. Slightly louder.'
+    clip: {fileID: 0}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_10_RescueOperator
+    text: Station Seven, we hear you. Your location is confirmed. Rescue is on its way. Stay at the station.
+    direction: 'A DIFFERENT voice: calm professional radio operator (any gender). Clear, measured. The game adds the radio crackle; record it clean.'
+    clip: {fileID: 0}
+    speaker: 1
+    volume: 1
