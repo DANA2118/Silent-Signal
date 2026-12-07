@@ -16,31 +16,31 @@ MonoBehaviour:
   - file: VO_Ch01_01_BoatWashedUp
     text: The boat... Maybe something from it washed up too.
     direction: Quiet, hoarse, still dazed. Half to himself, a small spark of hope at the end.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7f5911505f63432409e37247a99d659d, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_02_MyBoat
     text: My boat... the wheelhouse is smashed in. The radio's crushed under all of it. I can't call anyone from here.
     direction: Shocked, breath catching. Slow on 'My boat...', flatter and defeated on the radio; the last sentence quiet, the realisation sinking in.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 280525a7fc7f9734ebd5695f86174b1d, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_03_FieldCrate
     text: This crate isn't from my boat. Sealed, like field equipment... Someone works on this island.
     direction: Puzzled, then curious. Thinking aloud; 'Someone works on this island' with dawning hope.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e97995600e089804fb6df1852f70a6c6, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_04_SurveyMarker
     text: A survey marker. There's something pinned to it in a plastic sleeve.
     direction: Focused, a little out of breath. Noticing details.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: cc7b693c6cd12ea419fec890da1d4e8b, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_05_PumpBox
     text: A maintenance box by the old pipes. Whoever ran the pumps kept records.
     direction: Thinking aloud, steady. Slightly more confident now.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 72e47bbb5cd61b84a9758e40991cd9f2, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_06_TunnelAir
@@ -58,7 +58,7 @@ MonoBehaviour:
   - file: VO_Ch01_08_FindStation
     text: If I can find the way into that station, I might be able to call for help.
     direction: Determined but weary. Hope is the point of the line.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: b412e54cedc940d439e2a9c79b1cb74f, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_09_Mayday
