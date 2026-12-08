@@ -8,13 +8,17 @@ namespace SilentSignal
     {
         public const string SceneName = "IslandSurvival";
         const string EnvironmentName = "Ch01_Env";
-        // Washed up on the rocks at the waterline, a few metres below the boat and the crate.
-        static readonly Vector2 WakeSite = new Vector2(-120f, 180f);
-        static readonly Vector2 WreckSite = new Vector2(-112.8f, 166.6f);
-        static readonly Vector2 CrateSite = new Vector2(-109.5f, 165f);
-        static readonly Vector2 PostSite = new Vector2(-140f, 146f);
-        static readonly Vector2 PumpSite = new Vector2(-96f, 138f);
-        static readonly Vector3 BridgeDoor = new Vector3(16.36f, 252.62f, -55.22f);
+        // Washed up on the sand of the south-east beach, at the edge of the shallows, the boat and the crate beside him.
+        // The survey cairn stands at the top of the beach to the north-east; the pump outfall is on the shore to the
+        // west, on the way to the bridge.
+        static readonly Vector2 WakeSite = new Vector2(115.5f, -172.5f);
+        static readonly Vector2 WreckSite = new Vector2(108f, -178.5f);
+        static readonly Vector2 CrateSite = new Vector2(119f, -162f);
+        static readonly Vector2 PostSite = new Vector2(130f, -125f);
+        static readonly Vector2 PumpSite = new Vector2(42f, -122f);
+        // Measured on the unlevelled scan: always read through World.IslandLevel.Map (the island is levelled at runtime).
+        static readonly Vector3 BridgeDoorOnScan = new Vector3(16.36f, 252.62f, -55.22f);
+        static Vector3 BridgeDoor => World.IslandLevel.Map(BridgeDoorOnScan);
         static readonly Color Wood = new Color(0.44f, 0.33f, 0.22f);
 
         [SerializeField] MonoBehaviour player;
@@ -123,18 +127,18 @@ namespace SilentSignal
         {
             var surveyTrail = new[]
             {
-                new Vector2(-115, 162), new Vector2(-122, 162), new Vector2(-128, 156),
-                new Vector2(-134, 158), new Vector2(-140, 152)
+                new Vector2(118, -155), new Vector2(119, -148), new Vector2(121, -141),
+                new Vector2(123, -134), new Vector2(126, -129)
             };
             var pumpTrail = new[]
             {
-                new Vector2(-134, 146), new Vector2(-126, 144), new Vector2(-118, 144),
-                new Vector2(-112, 140), new Vector2(-104, 140)
+                new Vector2(88, -152), new Vector2(76, -150), new Vector2(64, -144),
+                new Vector2(54, -134), new Vector2(48, -127)
             };
             MarkTrail(island, surveyTrail, new Color(0.96f, 0.65f, 0.24f));
             MarkTrail(island, pumpTrail, new Color(0.62f, 0.85f, 0.88f));
 
-            MarkPlank(island, new Vector2(-114f, 140f), new Vector2(-118f, 144f));
+            MarkPlank(island, new Vector2(25f, -121f), new Vector2(23f, -113f));
         }
 
         void MarkPlank(Transform island, Vector2 start, Vector2 end)
@@ -178,13 +182,17 @@ namespace SilentSignal
             wreck.GetComponent<BoxCollider>().enabled = false;
 
             var crate = PlaceProp("Field crate", crateGround, new Vector3(0.95f, 0.77f, 0.84f), 14f, cratePrefab);
-            survey = AddClue(crate, ItemId.MapPiece1, "field crate", "Search field crate");
+            survey = AddClue(crate, ItemId.MapPiece1, "field crate", "Prise open the field crate");
+            survey.holdSeconds = 1.4f;
             var post = PlaceProp("Survey post", postGround, new Vector3(0.7f, 1.65f, 0.32f), 0f, null);
             damageReport = AddClue(post, ItemId.MapPiece2, "damage report", "Take damage report", ItemId.MapPiece1);
+            damageReport.holdSeconds = 1.1f;
+            damageReport.shape = HandShape.Pinch;
             AddSign("SURVEY POST", postGround + new Vector3(0f, 1.47f, 0.19f));
 
             var pump = PlaceProp("Pump log box", pumpGround, new Vector3(0.85f, 1.05f, 0.68f), 0f, cratePrefab);
             pumpLog = AddClue(pump, ItemId.MapPiece3, "pump log", "Take pump log", ItemId.MapPiece1);
+            pumpLog.holdSeconds = 0.9f;
             AddSign("PUMP LOG", pumpGround + new Vector3(0f, 1.18f, 0.37f));
 
             var entrance = new GameObject("Bridge tunnel entrance");
@@ -322,6 +330,7 @@ namespace SilentSignal
             }
         }
 
+        public bool SpillwayReady => routeVerified && tunnel != null && !tunnel.Inside;
         public string SpillwayPrompt => routeVerified ? "Enter the bridge tunnel" : "Verify the route in the notebook first";
 
         public void ReachSpillway()
@@ -394,10 +403,18 @@ namespace SilentSignal
                 SetNotebookOpen(false);
         }
 
+        /// <summary>Later story sections (Scripts/Story) supply their own waypoint here.</summary>
+        public static System.Func<(Transform target, string title)> ExtraWaypoint;
+
         public bool TryGetWaypoint(out Transform target, out string title)
         {
             target = null;
             title = "";
+            if (ExtraWaypoint != null)
+            {
+                var extra = ExtraWaypoint();
+                if (extra.target != null) { target = extra.target; title = extra.title; return true; }
+            }
             switch (ObjectiveManager.Current)
             {
                 case ObjectiveId.FindIslandSurvey:

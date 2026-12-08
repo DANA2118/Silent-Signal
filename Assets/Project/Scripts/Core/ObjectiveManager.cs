@@ -24,6 +24,15 @@ namespace SilentSignal
             { ObjectiveId.ReachSpillway, "Find the red doorway at the end of the bridge" },
             { ObjectiveId.TraverseTunnel, "Follow the tunnel to the inland exit" },
             { ObjectiveId.TunnelExitReached, "Inland exit reached" },
+            { ObjectiveId.ClimbToStation, "Follow the old cable up to the antenna" },
+            { ObjectiveId.RestoreHubPower, "Restore power to the hub and the antenna" },
+            { ObjectiveId.RepairAntennaLink, "Reconnect the radio to the antenna" },
+            { ObjectiveId.TuneRescueWatch, "Tune the radio to Rescue Watch" },
+            { ObjectiveId.CallRescue, "Send the distress call" },
+            { ObjectiveId.SendLandingPoint, "Give Rescue Watch the cove's grid reference" },
+            { ObjectiveId.ReturnToCove, "Take the storm lantern and return to the wreck cove" },
+            { ObjectiveId.LightSignal, "Light the signal beacon at the cove" },
+            { ObjectiveId.MeetRescue, "Meet the rescue boat at the water's edge" },
         };
 
         public static string CurrentText

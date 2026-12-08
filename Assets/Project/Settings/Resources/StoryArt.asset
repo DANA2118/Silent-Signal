@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79e31a171e154cb498bcad488ce05fed, type: 3}
+  m_Name: StoryArt
+  m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.Story.StoryArt
+  models:
+  - id: ammo_box
+    prefab: {fileID: 5949126939365482412, guid: f8c8ee0edd18521428aa3767145d3958, type: 3}
+  - id: Barrel_01
+    prefab: {fileID: 3066259784160240915, guid: 0ea35f20d6ddcff43aae8e1f04032460, type: 3}
+  - id: barrel_03
+    prefab: {fileID: 3762575149049528703, guid: 16283f7b4edd939448eb9db23a942707, type: 3}
+  - id: boulder_01
+    prefab: {fileID: 2349685444258884809, guid: 9fc28cddba07e8e46bc583419e51ebf9, type: 3}
+  - id: caged_hanging_light
+    prefab: {fileID: 579406937253425942, guid: cd475a0e9105d3a4095a481cc2e4cb06, type: 3}
+  - id: dead_tree_trunk
+    prefab: {fileID: 4877385867465205626, guid: 20e342c72163ce143954b3add5bb5dfe, type: 3}
+  - id: dead_tree_trunk_02
+    prefab: {fileID: 8532823833979989436, guid: 8f3d3423f179cac43baacb4706d9e022, type: 3}
+  - id: dry_branches_medium_01
+    prefab: {fileID: 2525079787198073439, guid: 7fe37cf01bf722342b8ec6d80b81cab6, type: 3}
+  - id: fern_02
+    prefab: {fileID: 231489740118465933, guid: 0a11f6ee5dc263e4ba51409c55865445, type: 3}
+  - id: grass_bermuda_01
+    prefab: {fileID: 6212670441026605777, guid: 9ba1f4a1db6a9ad46b746fe02484843a, type: 3}
+  - id: lambis_shell
+    prefab: {fileID: 5863617519740047509, guid: 5f8d717231d92a54cbb9ba4ba6a1b735, type: 3}
+  - id: Lantern_01
+    prefab: {fileID: 2222048330343221795, guid: 0c5195dbfb524344486f02cd84a806b1, type: 3}
+  - id: life_jacket
+    prefab: {fileID: 9099208764172783294, guid: 3efc1a8f4fd48214084cad359c0f8503, type: 3}
+  - id: metal_jerrycan
+    prefab: {fileID: 7613790916731442387, guid: fc0e5daa60563b248bb5610fd83794e3, type: 3}
+  - id: metal_toolbox
+    prefab: {fileID: 6750433696997711318, guid: 6d44127e920add14fae6b7ff06aa2957, type: 3}
+  - id: modular_electric_cables
+    prefab: {fileID: 2249548783356187745, guid: 1a3b521f209723a4d811889282f0dc83, type: 3}
+  - id: modular_industrial_pipes_01
+    prefab: {fileID: 6718478544015730964, guid: d34d715a8525ba5439453ab53da1908b, type: 3}
+  - id: moss_01
+    prefab: {fileID: 3477705912967658739, guid: fbc1da719deecbe4eb25a5ee051ee20d, type: 3}
+  - id: nettle_plant
+    prefab: {fileID: 4449339769680775501, guid: 98e8420a873464e47b3f611301d5addb, type: 3}
+  - id: ocean_buoy
+    prefab: {fileID: 7970513336795410810, guid: 6445457dfea3c154590bf7564151eaeb, type: 3}
+  - id: oil_tin
+    prefab: {fileID: 7739395925418986884, guid: 7d826cece7c164d45aa14476b784fbda, type: 3}
+  - id: old_military_crate
+    prefab: {fileID: 1131473458366290583, guid: 29d5ca30c2cd28841a48129462f79f8d, type: 3}
+  - id: portable_generator
+    prefab: {fileID: 5686374264188411007, guid: d07a5e0d167915944a19a43f07a2bc04, type: 3}
+  - id: portable_searchlight
+    prefab: {fileID: 1763576847400065213, guid: 1e8305226b2804243b2378c9576c497a, type: 3}
+  - id: propane_tank
+    prefab: {fileID: 3696380789451506438, guid: bed71dc752ab38246a20c736c97431e5, type: 3}
+  - id: rock_07
+    prefab: {fileID: 8818435635196418118, guid: 7df30f24ff056b746aff070b2e346e8a, type: 3}
+  - id: rock_09
+    prefab: {fileID: 7153611998328282389, guid: a1b1bdc36efbd4542bed9b108d4d64c1, type: 3}
+  - id: rock_moss_set_01
+    prefab: {fileID: 6079370287441326629, guid: 7f549757045e7874b8ab6149877890df, type: 3}
+  - id: rock_moss_set_02
+    prefab: {fileID: 3013490911070807097, guid: f7eda8cc72e306145bb507fe1608b98b, type: 3}
+  - id: root_cluster_01
+    prefab: {fileID: 2054689669208771588, guid: f69f1bb7b1d61574f8fc9f9015ed6143, type: 3}
+  - id: rusted_spade_01
+    prefab: {fileID: 4533770507053640544, guid: 34aea26afcd1eb24f95f741960e0c66e, type: 3}
+  - id: security_light
+    prefab: {fileID: 6693127282288272086, guid: 7c8e79c0e82625c45bf773d448fd754e, type: 3}
+  - id: shrub_02
+    prefab: {fileID: 8411622304299622658, guid: 918d58c76879e99488b5b38eb24f3d42, type: 3}
+  - id: shrub_03
+    prefab: {fileID: 8477868788029256096, guid: d909edff379f3cf41893c6f947f3831a, type: 3}
+  - id: shrub_04
+    prefab: {fileID: 5791062532119575784, guid: 987faac2cd4b6bc4e8337be46aeeffb1, type: 3}
+  - id: shrub_sorrel_01
+    prefab: {fileID: 5292784790317990153, guid: 294d6504de963114c9759f664f108c95, type: 3}
+  - id: stone_01
+    prefab: {fileID: 1811883268564570935, guid: 94cfaf0b753da6647a7f410bb22f8658, type: 3}
+  - id: stone_fire_pit
+    prefab: {fileID: 7517880641151612552, guid: 97862d6368311ef4e8dca5ebb6b77477, type: 3}
+  - id: tree_stump_01
+    prefab: {fileID: 2639149706510183572, guid: 2a15e49dbf8f9c94faf5d93e9775055a, type: 3}
+  - id: tree_stump_02
+    prefab: {fileID: 1007233852743524811, guid: 0d7063fae0b48fa489268bbf40695953, type: 3}
+  - id: utility_box_01
+    prefab: {fileID: 8289548845586131566, guid: 82b501394d294444bb22e2b093971ce8, type: 3}
+  - id: utility_box_02
+    prefab: {fileID: 2837585294170982039, guid: 7574aa3778a73974d84f2cdb24128df8, type: 3}
+  - id: vintage_radio_transceiver
+    prefab: {fileID: 3795345125201159031, guid: 67e17cd39a96a8546a656d3cb38ba9aa, type: 3}
+  - id: weed_plant_02
+    prefab: {fileID: 7251680753701157634, guid: 6ac051eb246b67c49a9f02759b6c20cb, type: 3}
+  - id: station_radio
+    prefab: {fileID: 6923842676850223981, guid: 1b79d030b97482149b07cc3a4d486359, type: 3}
+  concreteWall: {fileID: 2100000, guid: 7a0f10b244f039a45930c5e4fa99b7bd, type: 2}
+  concreteFloor: {fileID: 2100000, guid: aece440cd1b45ec4eb608a508926e263, type: 2}
+  corrugatedRoof: {fileID: 2100000, guid: 76bad9ed9c71fd04f9827d36920356e2, type: 2}
+  oldPlanks: {fileID: 2100000, guid: 8a39a85da80b28f4cbf4228de74c1afc, type: 2}
+  rustedMetal: {fileID: 2100000, guid: 0bbdcc01e7657c7419e5a06386ad3362, type: 2}
+  metalPlate: {fileID: 2100000, guid: 285baaaa3eb32e74ca49d5fe3a9545df, type: 2}
+  rescueBoat: {fileID: -6689036041284674117, guid: 44e039a3a9584b64984062128712ff98, type: 3}
+  fieldCrate: {fileID: 8442216371087501922, guid: e96c7d6fb5990be4f9372bce7b6763ce, type: 3}
+  wind: {fileID: 8300000, guid: af5b925df90f48344aa1d34b5aabe9a7, type: 3}
+  forest: {fileID: 8300000, guid: 6596fc438b21fd04691a6bc79d2b45bf, type: 3}

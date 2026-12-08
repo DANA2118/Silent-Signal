@@ -149,7 +149,21 @@ namespace SilentSignal
             DrawWaypoint(w);
 
             if (!string.IsNullOrEmpty(Interactor.CurrentPrompt))
-                Draw(new Rect(w / 2 - 450, h / 2 + 60, 900, 40), "[E]  " + Interactor.CurrentPrompt, centerStyle);
+            {
+                Draw(new Rect(w / 2 - 450, h / 2 + 60, 900, 40), "[" + Interactor.CurrentKey + "]  " + Interactor.CurrentPrompt, centerStyle);
+                if (Interactor.CurrentProgress >= 0f)
+                {
+                    // Thin bar under the prompt while the hands work.
+                    var bar = new Rect(w / 2 - 90, h / 2 + 104, 180, 4);
+                    GUI.color = new Color(0f, 0f, 0f, 0.45f);
+                    GUI.DrawTexture(bar, Texture2D.whiteTexture);
+                    GUI.color = new Color(1f, 1f, 1f, 0.85f);
+                    GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(Interactor.CurrentProgress), bar.height), Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                }
+            }
+            if (!string.IsNullOrEmpty(Interactor.CarryHint))
+                Draw(new Rect(w - 520, h - 90, 490, 30), Interactor.CarryHint, tiny);
 
             if (Time.unscaledTime < toastUntil)
                 Draw(new Rect(w / 2 - 450, 120, 900, 40), toast, centerStyle);

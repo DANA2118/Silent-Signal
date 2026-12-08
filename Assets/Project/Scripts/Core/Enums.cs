@@ -24,7 +24,11 @@ namespace SilentSignal
         PowerReference,
         RadioComponent1,
         RadioComponent2,
-        RadioComponent3
+        RadioComponent3,
+        // Station Seven (Agent.md sections 4-7)
+        MaintenanceCard = 20,
+        CableLead,
+        StormLantern
     }
 
     public enum ObjectiveId
@@ -44,6 +48,16 @@ namespace SilentSignal
         FindSurveyClues,
         ReachSpillway,
         TraverseTunnel = 17,
-        TunnelExitReached
+        TunnelExitReached,
+        // Station Seven and the rescue (Agent.md sections 4-7)
+        ClimbToStation,
+        RestoreHubPower,
+        RepairAntennaLink,
+        TuneRescueWatch,
+        CallRescue,
+        SendLandingPoint,
+        ReturnToCove,
+        LightSignal,
+        MeetRescue
     }
 }

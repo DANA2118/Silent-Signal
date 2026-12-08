@@ -122,7 +122,8 @@ namespace SilentSignal.World
 
         void OnItem(ItemId item)
         {
-            if (rustle != null && paper != null)
+            bool isPaper = item == ItemId.MapPiece1 || item == ItemId.MapPiece2 || item == ItemId.MapPiece3 || item == ItemId.MaintenanceCard;
+            if (isPaper && rustle != null && paper != null)
             {
                 paper.pitch = Random.Range(0.9f, 1.1f);
                 paper.PlayOneShot(rustle, 0.6f);
@@ -228,6 +229,7 @@ namespace SilentSignal.World
             Vector3 cratePos = GameObject.Find("Field crate") is GameObject crate ? crate.transform.position : man + Vector3.left * 50f;
             var ambience = IslandAmbience.Active;
             float sea = ambience != null ? ambience.SeaLevel : man.y - 0.5f;
+            sea = IslandAmbience.WaterlineNear(man, sea); // the south beach's shallows, not the sea below its shelf
 
             float bestScore = float.MaxValue;
             Vector3 centre = boat.transform.position, forward = Vector3.forward, up = Vector3.up;
@@ -380,6 +382,10 @@ namespace SilentSignal.World
             block.SetFloat("_Smoothness", 0.15f);
             go.GetComponent<Renderer>().SetPropertyBlock(block);
         }
+
+        static AudioClip sharedRustle;
+        /// <summary>The paper sound, for other story scripts (reading cards and logs).</summary>
+        public static AudioClip Rustle => sharedRustle != null ? sharedRustle : (sharedRustle = MakeRustle());
 
         /// <summary>A short burst of crackling, band-limited noise: paper being unfolded.</summary>
         static AudioClip MakeRustle()

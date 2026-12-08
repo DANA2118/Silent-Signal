@@ -21,6 +21,11 @@ namespace SilentSignal
             if (Instance.items.Add(id)) GameEvents.ItemCollected(id);
         }
 
+        public static void Remove(ItemId id)
+        {
+            if (Instance != null) Instance.items.Remove(id);
+        }
+
         public static void Clear()
         {
             if (Instance != null) Instance.items.Clear();
