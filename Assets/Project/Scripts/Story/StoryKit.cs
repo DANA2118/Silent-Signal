@@ -105,6 +105,26 @@ namespace SilentSignal.Story
             return prefab != null ? Mathf.Max(1, prefab.transform.childCount) : 0;
         }
 
+        /// <summary>A downloaded prop standing on a ground point: kept in its own import rotation (or flat), turned by
+        /// yaw, sized by its largest side and centred on the point. foot: where it touches the ground, from the centre of
+        /// its bounds, in heights (a leaning palm's trunk is off-centre). Null if the model isn't linked.</summary>
+        public static GameObject Model(string id, Transform parent, Vector3 ground, float yaw, float size,
+            bool upright = true, Vector2 foot = default)
+        {
+            GameObject prefab = Art.Get(id);
+            if (prefab == null) return null;
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            GameObject go = Spawn(id, parent, ground, upright ? turn * prefab.transform.rotation : turn);
+            FitLargest(go, size);
+            if (Bounds(go, out UnityEngine.Bounds b))
+            {
+                Vector3 off = turn * new Vector3(foot.x, 0f, foot.y) * b.size.y;
+                go.transform.position += Flat(ground - off - b.center);
+                SitOn(go, ground.y, 0.02f);
+            }
+            return go;
+        }
+
         /// <summary>Scales go uniformly so its largest dimension is size metres.</summary>
         public static void FitLargest(GameObject go, float size)
         {

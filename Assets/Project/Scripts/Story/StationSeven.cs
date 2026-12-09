@@ -18,7 +18,7 @@ namespace SilentSignal.Story
         public static StationSeven Active { get; private set; }
 
         // Walkable route from the tunnel landing to the hub (StoryRoute A* over the scan, baked).
-        static readonly Vector2[] ClimbRoute =
+        public static readonly Vector2[] ClimbRoute =
         {
             new Vector2(52f, -77.8f), new Vector2(60f, -71.8f), new Vector2(60f, -67.8f), new Vector2(52f, -59.8f),
             new Vector2(52f, -49.8f), new Vector2(30f, -25.8f), new Vector2(8f, -1.8f), new Vector2(-22f, 16.2f),
@@ -26,7 +26,7 @@ namespace SilentSignal.Story
         };
         // Walkable route from the hub back down to the wreck cove on the south-east beach (baked the same way, with
         // the hops down the rocks east of the fort allowed).
-        static readonly Vector2[] ReturnRoute =
+        public static readonly Vector2[] ReturnRoute =
         {
             new Vector2(-24f, 30f), new Vector2(-30f, 22f), new Vector2(-18f, 12f), new Vector2(-6f, 8f), new Vector2(8f, -4f),
             new Vector2(10f, -4f), new Vector2(52f, -50f), new Vector2(52f, -54f), new Vector2(60f, -68f), new Vector2(62f, -84f),
@@ -65,7 +65,8 @@ namespace SilentSignal.Story
         public bool Powered => HubPower && AntennaPower;
         public bool CablePlugged { get; private set; }
         public int Channel { get; private set; }
-        public bool OnRescueWatch => Powered && CablePlugged && Channel == RescueChannel;
+        public bool OnRescueWatch => Powered && CablePlugged && TowerClimb.FeedClosed && Channel == RescueChannel;
+        public bool LinkUp => Powered && CablePlugged && TowerClimb.FeedClosed;
         public Transform HubDoor { get; private set; }
         public Transform RadioPoint { get; private set; }
         public Transform LanternPoint { get; private set; }
@@ -102,6 +103,11 @@ namespace SilentSignal.Story
                 SceneManager.MoveGameObjectToScene(go, scene);
                 go.AddComponent<StationSeven>();
                 go.AddComponent<RescueEnding>();
+                go.AddComponent<MissingTeam>();
+                go.AddComponent<Expedition>();
+                go.AddComponent<Grotto>();
+                go.AddComponent<TowerClimb>();
+                go.AddComponent<Wildlife>();
             };
         }
 
@@ -163,8 +169,21 @@ namespace SilentSignal.Story
 
         void OnObjective(ObjectiveId id) { }
 
+        Transform sidePoint;
+
         (Transform, string) Waypoint()
         {
+            Vector3 at = default;
+            string label = null;
+            if ((MissingTeam.Active != null && MissingTeam.Active.TryWaypoint(out at, out label)) ||
+                (Grotto.Active != null && Grotto.Active.TryWaypoint(out at, out label)) ||
+                (TowerClimb.Active != null && TowerClimb.Active.TryWaypoint(out at, out label)) ||
+                (Expedition.Active != null && Expedition.Active.TryWaypoint(out at, out label)))
+            {
+                if (sidePoint == null) sidePoint = new GameObject("Side waypoint").transform;
+                sidePoint.position = at;
+                return (sidePoint, label);
+            }
             switch (ObjectiveManager.Current)
             {
                 case ObjectiveId.ClimbToStation: return (HubDoor, "RIDGE ANTENNA");
@@ -178,6 +197,7 @@ namespace SilentSignal.Story
         }
 
         Transform panelPoint;
+        public Transform PanelPoint => panelPoint;
 
         // ------------------------------------------------------------------ build
 
@@ -567,7 +587,7 @@ namespace SilentSignal.Story
             leadOnTable = new GameObject("Coax lead");
             leadOnTable.transform.SetParent(hubFrame, false);
             var coil = new List<Vector3>();
-            Vector3 cc = new Vector3(tableX + 0.05f, tableY + 0.04f, -0.75f);
+            Vector3 cc = new Vector3(tableX + 0.2f, tableY + 0.04f, -0.75f); // near the bench's front edge: in arm's reach
             for (int i = 0; i <= 60; i++)
             {
                 float a = i / 60f * Mathf.PI * 2f * 2.6f, r = 0.1f + i * 0.0006f;
@@ -643,6 +663,8 @@ namespace SilentSignal.Story
                 lever.grip = () => leverHandles[index].TransformPoint(new Vector3(0f, 0.19f, 0f));
                 lever.axis = new Vector2(0f, 1f);
                 lever.gain = 0.0045f;
+                // Body leans into the throw as measured from a captured lever pull: weight back, drive through, settle.
+                lever.lean = () => CapturedMotion.LeverLean(leverPos[index]);
                 lever.value = () => leverPos[index];
                 lever.setValue = v => { leverPos[index] = v; leverHandles[index].localRotation = Quaternion.Euler(Mathf.Lerp(LeverOff, LeverOn, v), 0f, 0f); };
                 lever.released = v => { if (!leverBusy[index]) StartCoroutine(Throw(index, v > 0.5f)); };
@@ -861,7 +883,8 @@ namespace SilentSignal.Story
             "Switch off non-essential load (work lights) before running the hub and antenna. Emergency markers have their own cells.";
         const string DiagramText =
             "Backup bus to: 1 Work lights, 2 Communications hub, 3 Antenna mast.\n" +
-            "Antenna feed: plug the coax into the TRIANGLE socket. (Ground lug and aux socket are not the feed.)";
+            "Antenna feed: plug the coax into the TRIANGLE socket. (Ground lug and aux socket are not the feed.)\n" +
+            "Mast feed isolator: box on the FIRST PLATFORM of the mast (ladder inside the tower). Isolated before storms.";
         const string LogText =
             "CH 06 met office data.  CH 09 station telemetry beacon.  CH 12 unused.\n" +
             "CH 16 RESCUE WATCH (coastguard, listening 24 h).  CH 22 mainland relay, dead since the storm.";
@@ -913,6 +936,14 @@ namespace SilentSignal.Story
             yield return Swing(i, want);
             if (want == on) { Play(SynthAudio.RelayClick, 0.35f); leverBusy[i] = false; yield break; }
             Play(SynthAudio.LeverClunk, 1f);
+            if (want && !MissingTeam.FuseFitted)
+            {
+                yield return new WaitForSeconds(0.5f);
+                yield return Swing(i, false);
+                StoryKit.Think("Nothing. The main fuse holder is empty. Someone took the fuse out.");
+                leverBusy[i] = false;
+                yield break;
+            }
             int count = (WorkLights ? 1 : 0) + (HubPower ? 1 : 0) + (AntennaPower ? 1 : 0);
             if (want && count >= 2)
             {
@@ -936,9 +967,11 @@ namespace SilentSignal.Story
             if (Powered && Stage(ObjectiveId.RestoreHubPower))
             {
                 GameEvents.PuzzleSolved("hub_power");
-                ObjectiveManager.Set(CablePlugged ? ObjectiveId.TuneRescueWatch : ObjectiveId.RepairAntennaLink);
+                ObjectiveManager.Set(LinkUp ? ObjectiveId.TuneRescueWatch : ObjectiveId.RepairAntennaLink);
                 yield return new WaitForSeconds(1.2f);
-                StoryKit.Think(CablePlugged ? "Power... and the link's up." : "There. The radio's warming up... 'No antenna link.'");
+                StoryKit.Think(LinkUp ? "Power... and the link's up." : !TowerClimb.FeedClosed
+                    ? "There. The radio's warming up... 'No antenna link.' The diagram said the feed is isolated up the mast."
+                    : "There. The radio's warming up... 'No antenna link.'");
             }
         }
 
@@ -1004,15 +1037,21 @@ namespace SilentSignal.Story
             if (Powered)
             {
                 radioAudio.PlayOneShot(SynthAudio.TuneSweep, 0.6f);
+                if (!TowerClimb.FeedClosed)
+                {
+                    StoryKit.Think("Plugged in... still no link. The feed's cut off up the mast. I'll have to climb it.");
+                    return;
+                }
                 if (Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Set(ObjectiveId.TuneRescueWatch);
-                StoryKit.Think("Ready. Now which channel would anyone be listening on?");
+                StoryKit.Think(MissingTeam.ValveFitted ? "Ready. Now which channel would anyone be listening on?"
+                    : "Linked... but the tubes stay dark. A valve is missing from the set.");
             }
             else StoryKit.Think("Connected. Now it needs power.");
         }
 
         string TunePrompt()
         {
-            if (!Powered || !CablePlugged || ObjectiveRank() < (int)ObjectiveId.TuneRescueWatch) return "";
+            if (!LinkUp || !MissingTeam.ValveFitted || ObjectiveRank() < (int)ObjectiveId.TuneRescueWatch) return "";
             return $"Turn the tuning dial  (CH {Channels[Channel]})";
         }
 
@@ -1057,12 +1096,22 @@ namespace SilentSignal.Story
             radioAudio.Play();
         }
 
+        /// <summary>The mast feed isolator was thrown (TowerClimb): if everything else is in, the link comes up.</summary>
+        public void FeedChanged()
+        {
+            SetDisplay();
+            if (LinkUp && radioAudio != null) radioAudio.PlayOneShot(SynthAudio.TuneSweep, 0.6f);
+            if (LinkUp && Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Set(ObjectiveId.TuneRescueWatch);
+        }
+
         public void SetDisplay(string overrideText = null)
         {
             if (display == null) return;
             if (overrideText != null) { display.text = overrideText; return; }
             if (!HubPower) { display.text = ""; return; }
             if (!AntennaPower || !CablePlugged) { display.text = "NO ANTENNA LINK"; return; }
+            if (!TowerClimb.FeedClosed) { display.text = "NO LINK - FEED ISOLATED"; return; }
+            if (!MissingTeam.ValveFitted) { display.text = "NO VALVE"; return; }
             display.text = Channel == RescueChannel ? "CH16  RESCUE WATCH" : $"READY   CH {Channels[Channel]}";
         }
 

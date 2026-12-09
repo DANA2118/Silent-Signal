@@ -45,15 +45,31 @@ namespace SilentSignal
         public virtual void Release() { }
         /// <summary>0..1 shown under the prompt while holding.</summary>
         public virtual float Progress => -1f;
+        /// <summary>Hold and Drag: the hands are on it (in reach, blended in). Progress and dragging wait for this.</summary>
+        public virtual bool Engaged => true;
 
         // Legacy entry (IInteractable): a plain E press.
         public void Interact() => Begin();
 
         protected static PlayerHands Hands => PlayerHands.Active;
 
+        /// <summary>An authored grip point: an empty child named "GripL" / "GripR" placed where that hand goes.</summary>
+        protected Transform GripMarker(bool leftHand)
+        {
+            Transform t = transform.Find(leftHand ? "GripL" : "GripR");
+            if (t != null) return t;
+            foreach (Transform c in GetComponentsInChildren<Transform>(true))
+                if (c.name == (leftHand ? "GripL" : "GripR")) return c;
+            return null;
+        }
+
+        protected bool BothReached => Hands == null || (Hands.Reached(true) && Hands.Reached(false));
+
+        /// <summary>Put a hand on grip; atContact fires once the hand is actually there (he steps/leans in first),
+        /// never sooner than seconds, and gives up waiting after a few seconds.</summary>
         protected IEnumerator Reach(Func<Vector3> grip, bool leftHand, HandShape shape, float seconds, Action atContact, float linger = 0.18f)
         {
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            for (float t = 0f; t < seconds || (Hands != null && !Hands.Reached(leftHand) && t < seconds + 2.5f); t += Time.deltaTime)
             {
                 Hands?.Grab(leftHand, grip(), shape);
                 yield return null;
@@ -95,6 +111,10 @@ namespace SilentSignal
         public Vector2 axis = new Vector2(0f, -1f); // mouse direction that moves value towards 1 (pull down)
         public float gain = 0.0035f;
         public Action<float> released;
+        public Func<float> lean;
+        /// <summary>Small things on the ground: his body ignores their colliders (only the look ray finds them),
+        /// so stepping in to reach them never walks him up onto them.</summary>
+        public bool walkThrough;          // extra bend at the waist while working it (degrees), e.g. into a lever
 
         float t;
         bool holding, reaching, finished;
@@ -104,12 +124,19 @@ namespace SilentSignal
         public override bool UsableWhileCarrying => whileCarrying;
         public override bool Busy => reaching;
         public override float Progress => mode == UseMode.Hold && holding ? t : -1f;
+        public override bool Engaged => grip == null || Hands == null ||
+                                        (Hands.Reached(leftHand) && (grip2 == null || Hands.Reached(!leftHand)));
 
         Vector3 Grip1 => grip != null ? grip() : transform.position;
 
         public override void Begin()
         {
             finished = false;
+            if (walkThrough && Hands != null)
+            {
+                CharacterController body = Hands.GetComponentInParent<CharacterController>();
+                if (body != null) foreach (Collider c in GetComponentsInChildren<Collider>()) Physics.IgnoreCollision(body, c);
+            }
             if (mode == UseMode.Press)
             {
                 if (!reaching) StartCoroutine(PressRoutine());
@@ -130,6 +157,7 @@ namespace SilentSignal
         {
             if (finished) return true;
             HoldHands();
+            if (!Engaged) return false; // still stepping in / reaching
             if (mode == UseMode.Hold)
             {
                 t = Mathf.Clamp01(t + dt / Mathf.Max(0.05f, seconds));
@@ -156,6 +184,7 @@ namespace SilentSignal
             if (Hands == null || grip == null) return; // hands-free work (e.g. holding a carried lantern to a fire)
             Hands.Grab(leftHand, Grip1, shape);
             if (grip2 != null) Hands.Grab(!leftHand, grip2(), shape);
+            if (lean != null) Hands.LeanInto(lean());
         }
 
         void Update()
@@ -244,6 +273,16 @@ namespace SilentSignal
             Quaternion yaw = Quaternion.LookRotation(flatFwd.sqrMagnitude > 0f ? flatFwd : Vector3.forward, Vector3.up);
             float pitch = Mathf.Clamp(Vector3.SignedAngle(flatFwd, v.forward, v.right), -50f, 50f);
             Vector3 grip = v.position + v.right * carryOffset.x + Vector3.up * carryOffset.y + (Quaternion.AngleAxis(pitch * 0.35f, v.right) * flatFwd) * carryOffset.z;
+            // The camera sits well in front of the shoulders: keep the hand within a relaxed reach of its shoulder
+            // (pull the grip back towards him), but never behind the near edge of the view.
+            Vector3 shoulder = Hands.Shoulder(leftHand);
+            float maxReach = PlayerHands.ComfortReach + 0.03f;
+            for (int i = 0; i < 4 && Vector3.Distance(grip, shoulder) > maxReach; i++)
+            {
+                float ahead = Vector3.Dot(grip - v.position, flatFwd);
+                if (ahead <= 0.16f) break;
+                grip -= flatFwd * Mathf.Min(ahead - 0.16f, Vector3.Distance(grip, shoulder) - maxReach);
+            }
             if (reachWeight > 0f) grip = Vector3.Lerp(grip, reachPoint, reachWeight);
             rot = yaw * Quaternion.Euler(carryEuler);
             pos = grip - rot * Vector3.Scale(gripLocal, transform.lossyScale);
@@ -275,20 +314,27 @@ namespace SilentSignal
             moving = true;
             Transform v = Hands != null ? Hands.View : null;
             Vector3 target = transform.position + Vector3.down;
+            Vector3 normal = Vector3.up;
             if (v != null)
             {
                 Vector3 from = v.position, dir = Vector3.Lerp(v.forward, Vector3.down, 0.35f).normalized;
-                if (Physics.Raycast(from, dir, out RaycastHit hit, 2.6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && hit.normal.y > 0.6f)
-                    target = hit.point;
-                else if (Physics.Raycast(Hands.Root.position + Hands.Root.forward * 0.6f + Vector3.up, Vector3.down, out hit, 3f))
-                    target = hit.point;
+                if (Surface(from, dir, 2.6f, out RaycastHit hit) && hit.normal.y > 0.6f)
+                { target = hit.point; normal = hit.normal; }
+                else if (Surface(Hands.Root.position + Hands.Root.forward * 0.6f + Vector3.up, Vector3.down, 3f, out hit))
+                { target = hit.point; normal = hit.normal.y > 0.6f ? hit.normal : Vector3.up; }
             }
-            Quaternion rot = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-            Bounds b = Bounds();
-            float lift = transform.position.y - b.min.y;
-            Vector3 dest = target + Vector3.up * (lift + 0.005f);
+            // Upright, settled onto the surface's slope (a little: things don't stand on a 30 degree tilt).
+            Quaternion rot = Quaternion.FromToRotation(Vector3.up, Vector3.Slerp(Vector3.up, normal, 0.6f)) *
+                             Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            // Measure how far the pivot sits above its lowest point in the pose it will land in, not the carried one,
+            // so it rests on the surface instead of floating or sinking into it.
             Vector3 p0 = transform.position;
             Quaternion r0 = transform.rotation;
+            transform.rotation = rot;
+            Bounds b = Bounds();
+            float lift = transform.position.y - b.min.y;
+            transform.rotation = r0;
+            Vector3 dest = target + Vector3.up * (lift + 0.003f);
             for (float k = 0f; k < 1f; k += Time.deltaTime / 0.4f)
             {
                 float e = Mathf.SmoothStep(0f, 1f, k);
@@ -300,6 +346,26 @@ namespace SilentSignal
             Let();
             onDropped?.Invoke();
             moving = false;
+        }
+
+        static readonly RaycastHit[] surfaceHits = new RaycastHit[12];
+
+        /// <summary>The nearest solid surface along the ray that isn't the player or the carried thing itself.</summary>
+        bool Surface(Vector3 from, Vector3 dir, float length, out RaycastHit best)
+        {
+            best = default;
+            float near = float.MaxValue;
+            Transform me = Hands != null ? Hands.Root : null;
+            int n = Physics.RaycastNonAlloc(from, dir, surfaceHits, length, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Transform t = surfaceHits[i].collider.transform;
+                if (surfaceHits[i].collider is CharacterController || (me != null && t.IsChildOf(me)) || t.IsChildOf(transform)) continue;
+                if (surfaceHits[i].distance >= near) continue;
+                near = surfaceHits[i].distance;
+                best = surfaceHits[i];
+            }
+            return near < float.MaxValue;
         }
 
         Bounds Bounds()
@@ -370,7 +436,8 @@ namespace SilentSignal
         }
     }
 
-    /// <summary>A page, card or note he lifts up to his face and reads, then keeps or puts back.</summary>
+    /// <summary>A page, card or note: he takes it in his hands, brings it up to chest height to read, and the text
+    /// opens as a panel. While the panel is open the page and his hands are put away (nothing shows through it).</summary>
     public class Readable : HandsInteractable
     {
         public static Readable Open { get; private set; }
@@ -382,12 +449,23 @@ namespace SilentSignal
         public bool keep;                 // goes into his pocket/notebook instead of back where it was
         public Action onClosed;
 
-        Transform parent0;
-        Vector3 pos0;
+        /// <summary>Held page: this far from the eyes, and this far below them (chest height), face tilted to the eyes.</summary>
+        const float ReadDistance = 0.45f, ReadDrop = 0.27f;
+        /// <summary>Most of the view the held page may cover (its larger side, as a fraction of the view height).</summary>
+        const float MaxViewFraction = 0.4f;
+        /// <summary>After taking it, he stands back this far (flat) from where it was, to read it.</summary>
+        const float BackClearance = 0.85f;
+        /// <summary>Nearest (level, in front of the eyes) the page is ever held.</summary>
+        const float MinAhead = 0.16f;
+        float heldDistance = ReadDistance;
+
+        Vector3 pos0, scale0;
         Quaternion rot0;
         bool moving, reading;
+        Renderer[] renderers;
         GUIStyle titleStyle, bodyStyle, hintStyle;
         static Texture2D paperTex;
+        static readonly RaycastHit[] wallHits = new RaycastHit[8];
 
         public override string Prompt => reading || moving || (available != null && !available()) ? "" : verb + " " + Name;
         public override bool Busy => moving;
@@ -403,52 +481,139 @@ namespace SilentSignal
         {
             moving = true;
             Open = this;
-            parent0 = transform.parent;
             pos0 = transform.position;
             rot0 = transform.rotation;
-            yield return Reach(() => transform.position, false, HandShape.Pinch, 0.25f, null, 0.02f);
+            scale0 = transform.localScale;
+            renderers = GetComponentsInChildren<Renderer>();
+            // One hand takes it off the wall / out of the box (waits until the hand is really on it).
+            yield return Reach(() => transform.position, false, HandShape.Pinch, 0.25f, null, 0.05f);
             IChapterPlayer p = ChapterPlayerLookup.Find();
             p?.SetControlEnabled(false);
+            lookStart = (p as FirstPersonController)?.Pitch ?? 0f;
             SynthAudio.At(World.StoryMoments.Rustle, transform.position, 0.55f, UnityEngine.Random.Range(0.9f, 1.1f), 5f);
             Vector3 a = transform.position;
             Quaternion ra = transform.rotation;
-            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.4f)
+            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.45f)
             {
                 ReadPose(out Vector3 b, out Quaternion rb);
                 float e = Mathf.SmoothStep(0f, 1f, k);
                 transform.SetPositionAndRotation(Vector3.Lerp(a, b, e), Quaternion.Slerp(ra, rb, e));
+                transform.localScale = Vector3.Lerp(scale0, ReadScale(), e);
+                Hands?.BackAway(pos0, BackClearance);
                 PinchHands();
+                LookAtPage(p);
                 yield return null;
             }
+            // A moment with the page in both hands, then the text: page and hands go away behind the panel.
+            for (float k = 0f; k < 0.3f; k += Time.deltaTime) { Hands?.BackAway(pos0, BackClearance); HoldAtChest(); LookAtPage(p); yield return null; }
+            Show(false);
             moving = false;
             reading = true;
         }
 
+        float lookStart;
+
+        /// <summary>The eyes go down to the page as it comes up: eases the view's pitch toward it, at most 20 degrees
+        /// further down than he was looking (and never up).</summary>
+        void LookAtPage(IChapterPlayer player)
+        {
+            if (!(player is FirstPersonController fpc) || player.ViewPivot == null) return;
+            Vector3 to = transform.position - player.ViewPivot.position;
+            float want = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg; // + = down
+            float target = Mathf.Clamp(want, lookStart, lookStart + 20f);
+            fpc.SetPitch(Mathf.MoveTowards(fpc.Pitch, target, 45f * Time.deltaTime));
+        }
+
+        void HoldAtChest()
+        {
+            ReadPose(out Vector3 p, out Quaternion r);
+            transform.SetPositionAndRotation(p, r);
+            PinchHands();
+        }
+
+        void Show(bool on)
+        {
+            if (renderers == null) return;
+            foreach (Renderer r in renderers) if (r != null) r.enabled = on;
+        }
+
+        /// <summary>Chest height in front of him, face tilted up to the eyes. Placed from the body (level forward,
+        /// world down), not the camera's pitch: looking down at a table must not pull the page into his chest.</summary>
         void ReadPose(out Vector3 pos, out Quaternion rot)
         {
             Transform v = Hands != null ? Hands.View : Camera.main.transform;
-            pos = v.position + v.forward * 0.36f - v.up * 0.05f;
-            // The page's face (its thin axis) towards the eyes, upright in the view.
+            Vector3 flat = Vector3.ProjectOnPlane(v.forward, Vector3.up);
+            if (flat.sqrMagnitude < 1e-4f) flat = Vector3.ProjectOnPlane(v.up, Vector3.up);
+            flat.Normalize();
+            float ahead = Mathf.Sqrt(ReadDistance * ReadDistance - ReadDrop * ReadDrop);
+            Vector3 chest = v.position - Vector3.up * ReadDrop;
+            // No farther than his hands reach comfortably: the view sits well in front of the shoulders, so up to
+            // 0.45 m from the eyes where the arms allow it, never nearer than MinAhead.
+            if (Hands != null)
+            {
+                Vector3 mid = (Hands.Shoulder(true) + Hands.Shoulder(false)) * 0.5f;
+                while (ahead > MinAhead && Vector3.Distance(mid, chest + flat * ahead - Vector3.up * 0.12f) > PlayerHands.ComfortReach + 0.08f)
+                    ahead -= 0.01f;
+            }
+            // Standing at the wall he took it from: hold it closer rather than into the wall.
+            int n = Physics.SphereCastNonAlloc(chest - flat * 0.1f, 0.08f, flat, wallHits, ahead + 0.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = wallHits[i].collider;
+                if (c.transform.IsChildOf(transform) || (Hands != null && Hands.Root != null && c.transform.IsChildOf(Hands.Root))) continue;
+                ahead = Mathf.Max(MinAhead, Mathf.Min(ahead, wallHits[i].distance - 0.1f - 0.04f));
+            }
+            pos = chest + flat * ahead;
+            heldDistance = Vector3.Distance(pos, v.position);
+            Vector3 toEyes = (v.position - pos).normalized;
+            Quaternion faceToEyes = Quaternion.LookRotation(toEyes, Vector3.ProjectOnPlane(Vector3.up, toEyes));
+            rot = faceToEyes * Quaternion.FromToRotation(ThinAxis(), Vector3.forward);
+        }
+
+        Vector3 ThinAxis()
+        {
             Vector3 size = LocalSize();
-            Vector3 thin = size.x <= size.y && size.x <= size.z ? Vector3.right : size.y <= size.z ? Vector3.up : Vector3.forward;
-            Quaternion faceToEyes = Quaternion.LookRotation(-v.forward, v.up);
-            Quaternion localThinToZ = Quaternion.FromToRotation(thin, Vector3.forward);
-            rot = faceToEyes * localThinToZ;
+            return size.x <= size.y && size.x <= size.z ? Vector3.right : size.y <= size.z ? Vector3.up : Vector3.forward;
+        }
+
+        /// <summary>Shrink a big sheet (the wall diagram) so the held page stays well under half the view.</summary>
+        Vector3 ReadScale()
+        {
+            Camera cam = Camera.main;
+            float viewH = 2f * heldDistance * Mathf.Tan((cam != null ? cam.fieldOfView : 60f) * 0.5f * Mathf.Deg2Rad);
+            Vector3 size = LocalSize();
+            float largest = Mathf.Max(size.x, size.y, size.z);
+            float k = Mathf.Min(1f, MaxViewFraction * viewH / Mathf.Max(0.01f, largest));
+            return scale0 * k;
         }
 
         Vector3 LocalSize()
         {
             var mf = GetComponent<MeshFilter>();
-            return mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, transform.localScale) : transform.localScale;
+            return mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, scale0) : scale0;
         }
 
+        /// <summary>Thumb and fingers on the two lower corners of the page, wrists below them: no crossing.</summary>
         void PinchHands()
         {
             if (Hands == null || Hands.View == null) return;
             Transform v = Hands.View;
-            float half = 0.11f;
-            Hands.Hold(true, transform.position - v.right * half - v.up * 0.03f + v.forward * 0.01f, v.up, v.forward, HandShape.Pinch);
-            Hands.Hold(false, transform.position + v.right * half - v.up * 0.03f + v.forward * 0.01f, v.up, v.forward, HandShape.Pinch);
+            var mf = GetComponent<MeshFilter>();
+            Vector3 size = mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, transform.lossyScale) : transform.lossyScale;
+            Vector3 toEyes = (v.position - transform.position).normalized;
+            Vector3 up = Vector3.ProjectOnPlane(Vector3.up, toEyes).normalized;
+            Vector3 across = Vector3.Cross(toEyes, up).normalized; // view-right in the page's plane
+            float halfW = 0f, halfH = 0f;
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 ax = transform.rotation * (i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward) * size[i] * 0.5f;
+                halfW += Mathf.Abs(Vector3.Dot(ax, across));
+                halfH += Mathf.Abs(Vector3.Dot(ax, up));
+            }
+            Vector3 low = transform.position - up * (halfH - 0.02f) - toEyes * 0.012f - up * 0.05f;
+            float inset = Mathf.Max(0.03f, halfW - 0.025f);
+            Hands.Hold(true, low - across * inset, (up + across * 0.3f).normalized, toEyes, HandShape.Pinch);
+            Hands.Hold(false, low + across * inset, (up - across * 0.3f).normalized, toEyes, HandShape.Pinch);
         }
 
         void Update()
@@ -456,7 +621,7 @@ namespace SilentSignal
             if (!reading) return;
             ReadPose(out Vector3 p, out Quaternion r);
             transform.SetPositionAndRotation(p, r);
-            PinchHands();
+            Hands?.BackAway(pos0, BackClearance);
             if (HandsInput.UsePressed || HandsInput.BackPressed) StartCoroutine(Close());
         }
 
@@ -464,33 +629,44 @@ namespace SilentSignal
         {
             reading = false;
             moving = true;
+            // Hands come back up to the hidden page under the panel, then the panel goes and the page is in his hands.
+            showPanel = true;
+            for (float k = 0f; k < 1f && Hands != null && !(Hands.Reached(true) && Hands.Reached(false)); k += Time.deltaTime) { HoldAtChest(); yield return null; }
+            showPanel = false;
+            Show(true);
             SynthAudio.At(World.StoryMoments.Rustle, transform.position, 0.45f, UnityEngine.Random.Range(1f, 1.2f), 5f);
             Vector3 a = transform.position;
             Quaternion ra = transform.rotation;
+            Vector3 sa = transform.localScale;
             Transform v = Hands != null ? Hands.View : null;
             Vector3 b = keep && v != null ? v.position - v.up * 0.7f + v.right * 0.15f : pos0;
-            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.35f)
+            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.4f)
             {
                 float e = Mathf.SmoothStep(0f, 1f, k);
                 transform.SetPositionAndRotation(Vector3.Lerp(a, b, e), Quaternion.Slerp(ra, keep ? ra : rot0, e));
-                if (!keep) Hands?.Grab(false, transform.position, HandShape.Pinch);
+                transform.localScale = Vector3.Lerp(sa, scale0, e);
+                if (keep || e < 0.6f) PinchHands();
+                else Hands?.Grab(false, transform.position, HandShape.Pinch); // one hand pins it back
                 yield return null;
             }
             if (keep) gameObject.SetActive(false);
             else transform.SetPositionAndRotation(pos0, rot0);
+            transform.localScale = scale0;
             ChapterPlayerLookup.Find()?.SetControlEnabled(true);
             moving = false;
             Open = null;
             onClosed?.Invoke();
         }
 
+        bool showPanel;
+
         void OnGUI()
         {
-            if (!reading) return;
+            if (!reading && !showPanel) return;
             if (paperTex == null)
             {
                 paperTex = new Texture2D(1, 1);
-                paperTex.SetPixel(0, 0, new Color(0.86f, 0.82f, 0.71f, 0.97f));
+                paperTex.SetPixel(0, 0, new Color(0.86f, 0.82f, 0.71f, 1f)); // opaque: nothing behind shows through
                 paperTex.Apply();
             }
             if (titleStyle == null)
@@ -509,11 +685,19 @@ namespace SilentSignal
             float th = titleStyle.CalcHeight(new GUIContent(title), inner.width);
             GUI.Label(new Rect(inner.x, inner.y, inner.width, th), title, titleStyle);
             GUI.Label(new Rect(inner.x, inner.y + th + 12f, inner.width, inner.height - th - 12f), body, bodyStyle);
-            GUI.Label(new Rect(0f, r.yMax + 14f, Screen.width, 28f), "E   " + closeVerb, hintStyle);
+            if (reading) GUI.Label(new Rect(0f, r.yMax + 14f, Screen.width, 28f), "E   " + closeVerb, hintStyle);
         }
 
         void OnDisable()
         {
+            // Hidden mid-read (the hub hidden, a scene change): coroutines stop here, so put the page back and
+            // reset, or it would stay "moving" with no prompt.
+            Show(true);
+            if (moving || reading || showPanel)
+            {
+                if (scale0 != Vector3.zero) { transform.SetPositionAndRotation(pos0, rot0); transform.localScale = scale0; }
+                moving = reading = showPanel = false;
+            }
             if (Open != this) return;
             Open = null;
             ChapterPlayerLookup.Find()?.SetControlEnabled(true);

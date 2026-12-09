@@ -33,12 +33,53 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
     private bool spawnPlaced;
     private bool grounded;
     private bool jumpInProgress;
+    private float speedMultiplier = 1f;
+    private bool runAllowed = true;
+    private bool jumpAllowed = true;
+    private Vector3 lookOffset;
 
     public bool IsRunning { get; private set; }
     public bool IsGrounded => controller.isGrounded;
     public Transform RootTransform => transform;
     public Transform ViewPivot => cameraPivot;
     public Animator CharacterAnimator => animator;
+    /// <summary>Whether the player currently has control (SetControlEnabled).</summary>
+    public bool ControlEnabled => controlEnabled;
+    /// <summary>Vertical speed the controller is moving at (gravity -20, so not real-world falling speed).</summary>
+    public float VerticalVelocity => verticalVelocity;
+    /// <summary>Camera pitch in degrees (positive looks down), without any look offset.</summary>
+    public float Pitch => cameraPitch;
+    /// <summary>The camera pivot's local rotation this controller wants: pitch, then the look offset.</summary>
+    public Quaternion ViewLocalRotation => Quaternion.Euler(cameraPitch, 0f, 0f) * Quaternion.Euler(lookOffset);
+
+    /// <summary>Injuries and similar: scales walk and run speed, and can switch running and jumping off.
+    /// The animation still blends against the normal speeds, so a slowed walk looks slower.</summary>
+    public void SetMovementModifiers(float speedMultiplier, bool canRun, bool canJump)
+    {
+        this.speedMultiplier = Mathf.Max(0f, speedMultiplier);
+        runAllowed = canRun;
+        jumpAllowed = canJump;
+    }
+
+    /// <summary>Sets the look pitch (clamped to the look limit), e.g. to ease the view down to something held.</summary>
+    public void SetPitch(float degrees)
+    {
+        cameraPitch = Mathf.Clamp(degrees, -lookLimit, lookLimit);
+        ApplyView();
+    }
+
+    /// <summary>An extra camera rotation on top of the player's look (pitch, yaw, roll in degrees), for shakes,
+    /// knock-downs and the like. It does not change where the player is looking. Zero to clear.</summary>
+    public void SetLookOffset(Vector3 eulerDegrees)
+    {
+        lookOffset = eulerDegrees;
+        ApplyView();
+    }
+
+    private void ApplyView()
+    {
+        if (cameraPivot != null) cameraPivot.localRotation = ViewLocalRotation;
+    }
 
     private static readonly int MoveX =
         Animator.StringToHash("MoveX");
@@ -87,6 +128,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
                 animator.SetFloat(MoveX, 0f, animationDamping, Time.deltaTime);
                 animator.SetFloat(MoveY, 0f, animationDamping, Time.deltaTime);
             }
+            ApplyView();
             return;
         }
 
@@ -102,6 +144,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             HandleMouseLook(mouse);
 
         HandleMovement(keyboard, canControl);
+        ApplyView();
         UpdateAnimation();
         bool flashlightAllowed = !SceneManager.GetSceneByName("Ch01_Root").isLoaded;
         if (canControl && flashlightAllowed && SilentSignal.Inp.FlashlightPressed() && flashlight != null &&
@@ -145,8 +188,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             lookLimit
         );
 
-        cameraPivot.localRotation =
-            Quaternion.Euler(cameraPitch, 0f, 0f);
+        ApplyView();
     }
 
     private void HandleMovement(
@@ -173,7 +215,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
         input = Vector2.ClampMagnitude(input, 1f);
 
         IsRunning =
-            canControl &&
+            canControl && runAllowed &&
             keyboard != null && keyboard.leftShiftKey.isPressed &&
             input.y > 0.9f &&
             Mathf.Abs(input.x) < 0.1f;
@@ -187,7 +229,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             transform.forward * input.y;
 
         Vector3 targetVelocity =
-            moveDirection * speed;
+            moveDirection * (speed * speedMultiplier);
 
         horizontalVelocity = Vector3.MoveTowards(
             horizontalVelocity,
@@ -202,7 +244,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
             verticalVelocity = -2f;
         }
 
-        if (canControl && keyboard != null && keyboard.spaceKey.wasPressedThisFrame && wasGrounded)
+        if (canControl && keyboard != null && keyboard.spaceKey.wasPressedThisFrame && wasGrounded && jumpAllowed)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
             jumpInProgress = true;
@@ -299,7 +341,7 @@ public class FirstPersonController : MonoBehaviour, SilentSignal.IChapterPlayer
         controller.enabled = true;
         ResetMotion();
         cameraPitch = 0f;
-        if (cameraPivot != null) cameraPivot.localRotation = Quaternion.identity;
+        ApplyView();
         spawnPlaced = true;
     }
 

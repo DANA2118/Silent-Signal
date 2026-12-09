@@ -18,6 +18,33 @@ namespace SilentSignal.Story
 
         public List<Model> models = new List<Model>();
 
+        /// <summary>An animated animal: its model and the clips imported with it (Art/Models/Animals).</summary>
+        [System.Serializable]
+        public class Animal
+        {
+            public string id;
+            public GameObject prefab;
+            public List<AnimationClip> clips = new List<AnimationClip>();
+
+            /// <summary>First clip whose name contains any of the keys (in order of preference).</summary>
+            public AnimationClip Clip(params string[] keys)
+            {
+                foreach (string k in keys)
+                    foreach (AnimationClip c in clips)
+                        if (c != null && c.name.ToLowerInvariant().Contains(k.ToLowerInvariant())) return c;
+                return null;
+            }
+        }
+
+        public List<Animal> animals = new List<Animal>();
+
+        public Animal GetAnimal(string id)
+        {
+            foreach (Animal a in animals)
+                if (a.id == id && a.prefab != null) return a;
+            return null;
+        }
+
         [Header("Station materials")]
         public Material concreteWall;
         public Material concreteFloor;

@@ -46,8 +46,47 @@ namespace SilentSignal.EditorTools
             }
 
             // Existing project models the story reuses under kit ids.
+            var knife = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Environment/Prop_knife.prefab");
+            if (knife != null) { art.models.Add(new StoryArt.Model { id = "knife", prefab = knife }); count++; }
             var stationRadio = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Shared/Eq_vintage_radio_transceiver.prefab");
             if (stationRadio != null) art.models.Add(new StoryArt.Model { id = "station_radio", prefab = stationRadio });
+
+            // Sketchfab props (CC BY 4.0, see Docs/Credits.md).
+            foreach ((string id, string file) in new[]
+            {
+                ("tent", "military_tent"), ("palm_a", "low_poly_coconut_palm_tree_3d_model_free"),
+                ("palm_b", "low_poly_palm_tree"), ("palm_c", "tropical_coconut_palm_3d_model_free"),
+                ("coconut", "kelapa_ijo_green_coconut"), ("coconut_open", "opened_coconut_101"),
+                ("crowbar", "the_final_storm_prototype_crowbar"), ("first_aid", "vintage_first_aid_kit"),
+                ("cabinet", "metal_cabinet_low_poly"), ("pole", "rural_area_old_concrete_electric_utility_pole"),
+                ("junction_box", "old_soviet_electrical_junction_box_220v"), ("fuse", "electronic_fuse"),
+                ("axe", "axe_stylized_psxps1"), ("cave", "cave_on_an_alien_planet_skybox"),
+                ("riddle_stones", "riddle_stones_-_mystery_puzzle"),
+                ("breaker_panel", "electrical_breaker_panel_box__lp_model"), ("lifebuoy", "lifebuoy"),
+            })
+            {
+                var prop = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Project/Art/Models/Props/{file}.glb");
+                if (prop != null) { art.models.Add(new StoryArt.Model { id = id, prefab = prop }); count++; }
+            }
+
+            // Animated animals (Art/Models/Animals): model + every clip imported with it. The static scans (eagle,
+            // elephant, deer) are 230k-780k triangles with no rig, so they are left out.
+            art.animals.Clear();
+            foreach ((string id, string file) in new[]
+            {
+                ("boar", "wild_boar_from_cotw_game"), ("anaconda", "anaconda_-_stylized_3d_model"), ("stag", "stag"),
+                ("robin", "eurasian_robin__free_download"), ("moth", "lunamoth_-_stylized_animated_model"),
+            })
+            {
+                string path = $"Assets/Project/Art/Models/Animals/{file}.glb";
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (model == null) continue;
+                var a = new StoryArt.Animal { id = id, prefab = model };
+                foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(path))
+                    if (o is AnimationClip c && !c.name.StartsWith("__preview")) a.clips.Add(c);
+                art.animals.Add(a);
+                count++;
+            }
 
             Directory.CreateDirectory(MaterialRoot);
             art.concreteWall = Mat("concrete_wall_006", new Color(0.8f, 0.82f, 0.84f));

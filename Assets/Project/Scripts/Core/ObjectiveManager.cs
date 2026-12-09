@@ -39,6 +39,9 @@ namespace SilentSignal
         {
             get
             {
+                if (Story.Grotto.InVault) return "Find a way out of the vault";
+                if (Story.Wildlife.ObjectiveOverride != null) return Story.Wildlife.ObjectiveOverride;
+                if (Story.TowerClimb.ObjectiveOverride != null) return Story.TowerClimb.ObjectiveOverride;
                 if (Current == ObjectiveId.FindMapPiece && Inventory.Has(ItemId.MapPiece1))
                     return "Leave the field camp with the first map section";
                 return Texts.TryGetValue(Current, out string text) ? text : "";

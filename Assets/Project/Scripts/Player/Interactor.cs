@@ -50,6 +50,8 @@ namespace SilentSignal
                 }
                 else
                 {
+                    // A drag takes the mouse only once the hand is on the thing (he steps in first, view free).
+                    if (!lookFrozen && using_.Mode == UseMode.Drag && using_.Engaged) FreezeLook(true);
                     CurrentPrompt = using_.Prompt;
                     CurrentKey = using_.KeyLabel;
                     CurrentProgress = using_.Progress;
@@ -83,7 +85,7 @@ namespace SilentSignal
             if (hands.Mode != UseMode.Press)
             {
                 using_ = hands;
-                FreezeLook(hands.Mode == UseMode.Drag);
+                FreezeLook(hands.Mode == UseMode.Drag && hands.Engaged);
             }
         }
 

@@ -10,7 +10,7 @@ namespace SilentSignal.Story
     /// wreck, rocks on the rocky shore, low scrub in sheltered hollows, dead wood on the exposed ridges, a couple of
     /// goat carcasses picked clean, and old cable drums by the mast. Story sites and routes are kept clear.
     /// Deterministic (fixed seed), so every run looks the same.</summary>
-    public class IslandDressing : MonoBehaviour
+    public partial class IslandDressing : MonoBehaviour
     {
         static readonly Vector2 Wake = new Vector2(115.5f, -172.5f);
         static readonly Vector2 Wreck = new Vector2(108f, -178.5f);
@@ -120,6 +120,7 @@ namespace SilentSignal.Story
             TideLine(shore);
             Skeletons(shore);
             Inland();
+            PlaceVegetation(); // the rules pass over the scrub (IslandVegetation.cs), before batching freezes it
             Summit();
             StaticBatchingUtility.Combine(root.gameObject);
         }
@@ -259,9 +260,9 @@ namespace SilentSignal.Story
                     {
                         Vector2 q = p + new Vector2(R(-2.5f, 2.5f), R(-2.5f, 2.5f));
                         if (!Spot(q, out RaycastHit hq, out float aq) || aq < 2.5f || hq.normal.y < 0.8f) continue;
-                        string[] small = { "fern_02", "nettle_plant", "weed_plant_02", "grass_bermuda_01", "moss_01" };
+                        string[] small = { "fern_02", "nettle_plant", "weed_plant_02", "grass_bermuda_01" };   // moss_01 imports as upright grey cards
                         string id = small[rng.Next(small.Length)];
-                        Put(id, hq, id == "moss_01" ? R(0.6f, 1f) : R(0.45f, 0.9f), 0.03f, true, rng.Next(6));
+                        Put(id, hq, R(0.45f, 0.9f), 0.03f, true, rng.Next(6));
                     }
                     continue;
                 }

@@ -15,7 +15,17 @@ namespace SilentSignal
     /// Installs itself on the FirstPersonController at scene load. Settings: Resources/PlayerAudioSettings.</summary>
     public class PlayerFootsteps : MonoBehaviour
     {
-        enum Surface { Rock, Sand, Grass, Water }
+        public enum Surface { Rock, Sand, Grass, Water }
+
+        /// <summary>What is under his feet right now (for other body sounds, e.g. falls).</summary>
+        public Surface SurfaceUnder => Under(out _);
+
+        /// <summary>A generated splash; deep = a bigger body of water moved.</summary>
+        public static AudioClip Splash(bool deep)
+        {
+            AudioClip[] set = deep ? deepSplashes : shallowSplashes;
+            return set != null && set.Length > 0 ? set[Random.Range(0, set.Length)] : null;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded += (scene, mode) => Install(); }
@@ -213,7 +223,9 @@ namespace SilentSignal
         void Land(float fallSpeed)
         {
             float k = Mathf.InverseLerp(2f, 9f, fallSpeed);
-            if (s.land != null && k > 0.15f) { voice.pitch = Random.Range(0.95f, 1.05f); voice.PlayOneShot(s.land, s.landVolume * Mathf.Lerp(0.4f, 1f, k)); }
+            // A fall that hurts has its own voice (FallAudio): no ordinary landing grunt on top of it.
+            bool hurtFall = FallDamage.Active != null && FallDamage.Active.CurrentDrop >= PlayerSurvivalSettings.Instance.hurtHeight - 0.6f;
+            if (s.land != null && k > 0.15f && !hurtFall) { voice.pitch = Random.Range(0.95f, 1.05f); voice.PlayOneShot(s.land, s.landVolume * Mathf.Lerp(0.4f, 1f, k)); }
             lastStep = 0f;
             Step(Mathf.Lerp(s.stepVolume, 1f, k), 1f, true);
             lastStep = 0f;

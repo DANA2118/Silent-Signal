@@ -182,8 +182,8 @@ namespace SilentSignal
             wreck.GetComponent<BoxCollider>().enabled = false;
 
             var crate = PlaceProp("Field crate", crateGround, new Vector3(0.95f, 0.77f, 0.84f), 14f, cratePrefab);
-            survey = AddClue(crate, ItemId.MapPiece1, "field crate", "Prise open the field crate");
-            survey.holdSeconds = 1.4f;
+            survey = AddClue<FieldCrate>(crate, ItemId.MapPiece1, "field crate", "Prise open the field crate");
+            survey.holdSeconds = 3.2f;
             var post = PlaceProp("Survey post", postGround, new Vector3(0.7f, 1.65f, 0.32f), 0f, null);
             damageReport = AddClue(post, ItemId.MapPiece2, "damage report", "Take damage report", ItemId.MapPiece1);
             damageReport.holdSeconds = 1.1f;
@@ -207,8 +207,11 @@ namespace SilentSignal
         }
 
         static Pickup AddClue(GameObject prop, ItemId item, string label, string prompt, ItemId required = ItemId.None)
+            => AddClue<Pickup>(prop, item, label, prompt, required);
+
+        static Pickup AddClue<T>(GameObject prop, ItemId item, string label, string prompt, ItemId required = ItemId.None) where T : Pickup
         {
-            var pickup = prop.AddComponent<Pickup>();
+            var pickup = prop.AddComponent<T>();
             pickup.item = item;
             pickup.displayName = label;
             pickup.interactionPrompt = prompt;
@@ -330,12 +333,14 @@ namespace SilentSignal
             }
         }
 
-        public bool SpillwayReady => routeVerified && tunnel != null && !tunnel.Inside;
-        public string SpillwayPrompt => routeVerified ? "Enter the bridge tunnel" : "Verify the route in the notebook first";
+        public bool SpillwayReady => routeVerified && tunnel != null && !tunnel.Inside && Story.Expedition.HasPryBar;
+        public string SpillwayPrompt => !routeVerified ? "Verify the route in the notebook first"
+            : Story.Expedition.HasPryBar ? "Enter the bridge tunnel" : "Swollen shut. You need a pry bar";
 
         public void ReachSpillway()
         {
-            if (!routeVerified || tunnel == null || tunnel.Inside) return;
+            if (!routeVerified || tunnel == null || tunnel.Inside || Story.Grotto.InVault) return;
+            if (Story.Grotto.Active != null && Story.Grotto.Active.Intercept(ReachSpillway)) return;
             if (!tunnel.Enter())
             {
                 GameEvents.Toast("The tunnel model or its inland landing could not be loaded.");
@@ -385,7 +390,7 @@ namespace SilentSignal
 
         void OnGUI()
         {
-            if (openingError != null)
+            if (!string.IsNullOrEmpty(openingError))
             {
                 GUILayout.BeginArea(new Rect(24f, 24f, Screen.width - 48f, 140f), GUI.skin.box);
                 GUILayout.Label(openingError);

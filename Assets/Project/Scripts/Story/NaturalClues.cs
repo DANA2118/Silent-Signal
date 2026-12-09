@@ -100,22 +100,65 @@ namespace SilentSignal.Story
             var ties = new List<GameObject>();
             foreach (float y in new[] { 1.47f, 1.18f })
                 ties.Add(StoryKit.Shape(PrimitiveType.Cylinder, "Twine", root, basePoint + new Vector3(0.05f, y, 0.02f), Quaternion.identity,
-                    new Vector3(0.17f, 0.012f, 0.17f), twine));
+                    new Vector3(0.15f, 0.025f, 0.15f), twine));
             if (post.TryGetComponent(out Pickup pickup))
             {
                 // Pick the twine loose with both hands (the upper tie, then the lower), then the sleeve comes away.
                 pickup.interactionPrompt = "Untie the papers from the pole";
+                pickup.holdSeconds = 3f;
                 Vector3 hi = basePoint + new Vector3(0.05f, 1.47f, 0.02f), lo = basePoint + new Vector3(0.05f, 1.18f, 0.02f);
                 pickup.grip = () => hi;
                 pickup.grip2 = () => lo;
+                Vector3 n = face * Vector3.forward, up = face * Vector3.up, across = face * Vector3.right;
+                Vector3 pagesHome = pages.transform.position, sleeveHome = sleeve.transform.position;
+                Quaternion pagesRot = pages.transform.rotation;
+                bool loose = false;
+                const float Untie = 0.55f, Lift = 0.62f;
+                // Where the sheets are held to read them: in front of the chest, tilted up to the eyes (the camera
+                // sits 0.41 m ahead of the shoulders, so this is a comfortable arm's length).
+                Vector3 Chest(PlayerHands hands) =>
+                    hands.View.position + StoryKit.Flat(hands.View.forward).normalized * 0.16f + Vector3.down * 0.3f;
                 pickup.working = k =>
                 {
-                    // The ties slacken and slide as they are worked loose.
+                    // The upper knot works loose, then both ties drop away.
                     for (int i = 0; i < ties.Count; i++)
-                        if (ties[i] != null) ties[i].transform.localScale = new Vector3(0.17f + k * 0.05f, 0.012f, 0.17f + k * 0.05f);
+                        if (ties[i] != null) ties[i].transform.localScale = new Vector3(0.15f + Mathf.Min(k, Untie) * 0.06f, 0.025f, 0.15f + Mathf.Min(k, Untie) * 0.06f);
+                    bool now = k >= Untie;
+                    if (now != loose)
+                    {
+                        loose = now;
+                        foreach (GameObject tie in ties) if (tie != null) tie.SetActive(!now);
+                        if (now) SynthAudio.At(World.StoryMoments.Rustle, at, 0.4f, 1.3f, 6f);
+                    }
+                    PlayerHands h = PlayerHands.Active;
+                    float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Lift, 0.95f, k));
+                    Vector3 to = h != null && h.View != null ? Chest(h) : pagesHome;
+                    Quaternion rot = h != null && h.View != null
+                        ? Quaternion.LookRotation(-(h.View.position - to).normalized, Vector3.up) : pagesRot;
+                    pages.transform.SetPositionAndRotation(Vector3.Lerp(pagesHome, to, lift), Quaternion.Slerp(pagesRot, rot, lift));
+                    sleeve.transform.SetPositionAndRotation(pages.transform.position + pages.transform.forward * 0.004f, pages.transform.rotation);
+                };
+                // Row 2 (Docs/HandSpecs.md): the left palm flat on the sheets holds them to the pole while the right
+                // fingers pick at the knot with small twists; then both pinch the top corners and bring them in.
+                pickup.hands = k =>
+                {
+                    PlayerHands h = PlayerHands.Active;
+                    if (k < Untie)
+                    {
+                        h.Hold(true, pagesHome - up * 0.1f - across * 0.03f + n * 0.03f, up, -n, HandShape.Flat);
+                        float twist = Mathf.Sin(Time.time * 9f) * 25f * (h.Reached(false) ? 1f : 0f);
+                        Vector3 fingers = Quaternion.AngleAxis(twist, n) * (-across * 0.6f + up * 0.4f).normalized;
+                        h.Hold(false, hi + n * 0.02f, fingers, -n, HandShape.Pinch);
+                        return;
+                    }
+                    Transform p = pages.transform;
+                    Vector3 corner = p.up * 0.12f, side = p.right * 0.085f;
+                    h.Hold(true, p.position + corner - side, p.up, -p.forward, HandShape.Pinch);
+                    h.Hold(false, p.position + corner + side, p.up, -p.forward, HandShape.Pinch);
                 };
                 pickup.collected = () =>
                 {
+                    loose = true;
                     foreach (GameObject tie in ties) if (tie != null) tie.SetActive(false);
                     pages.SetActive(false);
                     sleeve.SetActive(false);

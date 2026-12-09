@@ -30,6 +30,13 @@ namespace SilentSignal.Story
         IChapterPlayer player;
         GUIStyle title, body, button;
 
+        public bool FireLit => fireLit;
+        public bool BoatArrived => arrived;
+        public bool LanternTaken => lanternTaken;
+        public Transform Pile => pile;
+        public Transform Boat => boat;
+        public Transform Landing => landingPoint;
+
         void OnEnable() => Active = this;
         void OnDisable() { if (Active == this) Active = null; IslandSky.Dusk = 0f; }
 
@@ -227,7 +234,7 @@ namespace SilentSignal.Story
             if (calling || pickerOpen || station == null) return "";
             if (StationSeven.Stage(ObjectiveId.SendLandingPoint)) return "Send the cove's grid reference";
             if (StationSeven.Stage(ObjectiveId.CallRescue)) return "Call Rescue Watch on the handset";
-            if (StationSeven.Stage(ObjectiveId.TuneRescueWatch) && station.Powered && station.CablePlugged) return "Transmit on the handset";
+            if (StationSeven.Stage(ObjectiveId.TuneRescueWatch) && station.LinkUp) return "Transmit on the handset";
             return "";
         }
 
@@ -386,12 +393,13 @@ namespace SilentSignal.Story
         {
             if (fireLit) return "";
             if (!lanternTaken) return "";
+            if (!Expedition.BeaconDry) return "";   // soaked: gather dry kindling first (shown on screen)
             return StationSeven.Stage(ObjectiveId.LightSignal) || StationSeven.Stage(ObjectiveId.ReturnToCove) ? "Hold the lantern flame to the kindling" : "";
         }
 
         void LightBeacon()
         {
-            if (fireLit || !lanternTaken) return;
+            if (fireLit || !lanternTaken || !Expedition.BeaconDry) return;
             fireLit = true;
             SynthAudio.At(SynthAudio.Ignite, pile.position + Vector3.up, 1f);
             BuildFire(pile.position);

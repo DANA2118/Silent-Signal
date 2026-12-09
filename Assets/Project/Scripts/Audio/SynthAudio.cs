@@ -187,6 +187,119 @@ namespace SilentSignal
             return s[0] * (0.6f + 1.8f * slap);
         }));
 
+        /// <summary>A bat's squeaks: three or four fast, high, falling chirps.</summary>
+        public static AudioClip BatChitter => Get("Bat chitter", () => Shot(0.45f, 31, (t, r, s) =>
+        {
+            float k = t * 9f % 1f;
+            float on = t < 0.4f && k < 0.35f ? Mathf.Sin(Mathf.PI * k / 0.35f) : 0f;
+            float f = 6200f - k * 9000f;
+            s[0] += 2f * Mathf.PI * f / 44100f;
+            return Mathf.Sin(s[0]) * on * 0.25f;
+        }));
+
+        /// <summary>Water dripping into a pool in a still cave: sparse plinks with a hollow ring.</summary>
+        public static AudioClip CaveDrip => Get("Cave drip", () => Loop(7f, 32, (t, r, s) =>
+        {
+            float v = 0f;
+            foreach (float at in new[] { 0.6f, 2.9f, 3.4f, 5.8f })
+            {
+                float d = t - at;
+                if (d < 0f || d > 0.6f) continue;
+                v += Mathf.Sin(2f * Mathf.PI * (1400f + 900f * Mathf.Exp(-d * 30f)) * d) * Mathf.Exp(-d * 9f) * 0.3f;
+            }
+            return v;
+        }));
+
+        // ---------- animals
+
+        /// <summary>A boar's grunts while it roots about: three low, throaty pulses.</summary>
+        public static AudioClip BoarGrunt => Get("Boar grunt", () => Shot(1.1f, 40, (t, r, s) =>
+        {
+            float v = 0f;
+            foreach (float at in new[] { 0f, 0.32f, 0.7f })
+            {
+                float d = t - at;
+                if (d < 0f || d > 0.26f) continue;
+                float env = Mathf.Sin(Mathf.PI * d / 0.26f);
+                s[0] += 2f * Mathf.PI * (95f - d * 80f) / 44100f;
+                v += (Saw(s[0] / (2f * Mathf.PI)) * 0.6f + Noise(r) * 0.5f) * env;
+            }
+            return v;
+        }, lowpass: 0.12f));
+
+        /// <summary>The alarm bark: a sharp, explosive huff, then a rattling snort.</summary>
+        public static AudioClip BoarBark => Get("Boar bark", () => Shot(0.9f, 41, (t, r, s) =>
+        {
+            float huff = Noise(r) * Mathf.Exp(-t * 14f) * (t < 0.03f ? t / 0.03f : 1f);
+            float tone = Saw((150f - t * 90f) * t) * Mathf.Exp(-t * 9f) * 0.5f;
+            float rattle = t > 0.3f ? Noise(r) * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * 32f * t)) * Mathf.Exp(-(t - 0.3f) * 6f) * 0.6f : 0f;
+            return huff + tone + rattle;
+        }, lowpass: 0.22f));
+
+        /// <summary>A charging boar's squeal: a harsh, rising scream.</summary>
+        public static AudioClip BoarSqueal => Get("Boar squeal", () => Shot(1.3f, 42, (t, r, s) =>
+        {
+            float env = Mathf.Min(1f, t / 0.06f) * Mathf.Exp(-Mathf.Max(0f, t - 0.8f) * 6f);
+            float f = 700f + 500f * Mathf.Sin(Mathf.Min(1f, t / 0.5f) * Mathf.PI * 0.5f) + 60f * Mathf.Sin(2f * Mathf.PI * 9f * t);
+            s[0] += 2f * Mathf.PI * f / 44100f;
+            s[1] += 2f * Mathf.PI * f * 2.02f / 44100f;
+            return (Mathf.Sin(s[0]) * 0.5f + Saw(s[1] / (2f * Mathf.PI)) * 0.35f + Noise(r) * 0.25f) * env;
+        }, lowpass: 0.45f));
+
+        /// <summary>Hooves drumming the ground at a gallop (loop).</summary>
+        public static AudioClip Hooves => Get("Hooves", () => Loop(1.2f, 43, (t, r, s) =>
+        {
+            float v = 0f;
+            foreach (float at in new[] { 0f, 0.09f, 0.3f, 0.38f, 0.6f, 0.69f, 0.9f, 0.98f })
+            {
+                float d = t - at;
+                if (d < 0f || d > 0.08f) continue;
+                v += (Mathf.Sin(2f * Mathf.PI * 70f * d) + Noise(r) * 0.6f) * Mathf.Exp(-d * 60f);
+            }
+            return v;
+        }, lowpass: 0.15f));
+
+        /// <summary>A big snake's warning hiss: a long, breathy, high hiss swelling and fading.</summary>
+        public static AudioClip Hiss => Get("Snake hiss", () => Shot(2.2f, 44, (t, r, s) =>
+        {
+            float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 2.1f));
+            s[0] = s[0] * 0.3f + Noise(r) * 0.7f;            // a gentle high-pass: noise minus its slow part
+            s[1] += (s[0] - s[1]) * 0.08f;
+            return (s[0] - s[1]) * env * env;
+        }));
+
+        /// <summary>Birdsong: a robin's quick, falling, liquid phrase.</summary>
+        public static AudioClip Birdsong => Get("Birdsong", () => Shot(1.6f, 45, (t, r, s) =>
+        {
+            float v = 0f;
+            for (int i = 0; i < 7; i++)
+            {
+                float at = i * 0.2f + (i % 2) * 0.03f, d = t - at;
+                if (d < 0f || d > 0.12f) continue;
+                float f = 4200f - i * 220f + 1400f * Mathf.Sin(d / 0.12f * Mathf.PI) * (i % 2 == 0 ? 1f : -0.6f);
+                s[0] += 2f * Mathf.PI * f / 44100f;
+                v += Mathf.Sin(s[0]) * Mathf.Sin(Mathf.PI * d / 0.12f) * 0.4f;
+            }
+            return v;
+        }));
+
+        /// <summary>Wings clattering up off the ground.</summary>
+        public static AudioClip WingFlap => Get("Wing flap", () => Shot(0.6f, 46, (t, r, s) =>
+            Noise(r) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(2f * Mathf.PI * 14f * t)), 3f) * Mathf.Exp(-t * 4f), lowpass: 0.4f));
+
+        /// <summary>His own heartbeat, thudding in his ears (loop, 120 bpm).</summary>
+        public static AudioClip Heartbeat => Get("Heartbeat", () => Loop(1f, 47, (t, r, s) =>
+        {
+            float v = 0f;
+            foreach ((float at, float g) in new[] { (0f, 1f), (0.22f, 0.7f), (0.5f, 1f), (0.72f, 0.7f) })
+            {
+                float d = t - at;
+                if (d < 0f || d > 0.15f) continue;
+                v += Mathf.Sin(2f * Mathf.PI * (55f - d * 120f) * d) * Mathf.Exp(-d * 30f) * g;
+            }
+            return v;
+        }, lowpass: 0.08f));
+
         // ---------- building blocks
 
         delegate float Gen(float t, System.Random r, float[] state);

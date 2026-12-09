@@ -1,4 +1,3 @@
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -18,8 +17,6 @@ namespace SilentSignal
         public float maxHeight = 2.2f;
         public float reach = 0.75f;
 
-        static readonly FieldInfo ControlField =
-            typeof(FirstPersonController).GetField("controlEnabled", BindingFlags.NonPublic | BindingFlags.Instance);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded += (scene, mode) => Install(); }
@@ -72,7 +69,7 @@ namespace SilentSignal
             if (GetComponent<PlayerMantleHands>() == null) gameObject.AddComponent<PlayerMantleHands>();
         }
 
-        bool ControlOn => ControlField == null || (bool)ControlField.GetValue(fpc);
+        bool ControlOn => fpc == null || fpc.ControlEnabled;
 
         void Update()
         {
