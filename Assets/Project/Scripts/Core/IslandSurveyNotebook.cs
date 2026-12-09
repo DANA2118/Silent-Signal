@@ -12,7 +12,7 @@ namespace SilentSignal
             "The ridge antenna sent our findings to the mainland.\n\n" +
             "The station radio was our only link to the outside world. " +
             "If you can restore power to the relay, you may still be able to call the mainland.\n\n" +
-            "I marked three entrances. Take this survey to the post. " +
+            "I marked three entrances. Take this survey to the survey cairn. " +
             "Find the damage report and pump log to work out which door is safe.";
 
         static readonly Color Ink = new Color(0.17f, 0.21f, 0.17f);
@@ -23,6 +23,24 @@ namespace SilentSignal
         readonly float span;
         readonly Vector3 wreck, tower, post, pump, spillway;
         bool showClues;
+        bool showStation;
+
+        /// <summary>Pages found at Station Seven (maintenance card, power diagram, channel log). Scripts/Story adds them.</summary>
+        public static readonly System.Collections.Generic.List<(string title, string body)> StationPages =
+            new System.Collections.Generic.List<(string title, string body)>();
+        /// <summary>Survey grid: columns A-H west to east, rows 1-8 north to south.</summary>
+        public const int GridCells = 8;
+        public static Vector2 GridCorner = new Vector2(-268.44f, -268.44f);
+        public static float GridSpan = 537f;
+
+        public static string GridReference(Vector3 world)
+        {
+            int col = Mathf.Clamp(Mathf.FloorToInt((world.x - GridCorner.x) / GridSpan * GridCells), 0, GridCells - 1);
+            int row = Mathf.Clamp(Mathf.FloorToInt((GridCorner.y + GridSpan - world.z) / GridSpan * GridCells), 0, GridCells - 1);
+            return (char)('A' + col) + (row + 1).ToString();
+        }
+
+        public void ShowStation() { showStation = true; showClues = false; }
 
         public IslandSurveyNotebook(IslandLimit coast, Vector3 wreck, Vector3 tower, Vector3 post, Vector3 pump, Vector3 spillway)
         {
@@ -33,6 +51,8 @@ namespace SilentSignal
             this.spillway = spillway;
             corner = coast != null ? new Vector2(coast.minX, coast.minZ) : new Vector2(-270f, -270f);
             span = coast != null && coast.n > 0 && coast.cell > 0 ? coast.n * coast.cell : 540f;
+            GridCorner = corner;
+            GridSpan = span;
             if (coast == null || coast.allowed == null || coast.n < 1 || coast.allowed.Length != coast.n * coast.n)
                 return;
 
@@ -71,27 +91,43 @@ namespace SilentSignal
             GUI.Label(new Rect(30, 20, 740, 45), "Station Seven · Island Survey", heading);
             GUI.Label(new Rect(30, 67, 650, 30),
                 $"{found}/3 clues collected · {(verified ? "Spillway verified" : "Route unverified")}", caption);
-            if (GUI.Button(new Rect(500, 111, 180, 32), "Scientist’s note")) showClues = false;
-            if (GUI.Button(new Rect(690, 111, 180, 32), "Survey clues")) showClues = true;
-            if (showClues)
+            bool station = StationPages.Count > 0;
+            float tab = station ? 133f : 180f;
+            if (GUI.Button(new Rect(500, 111, tab - 6, 32), "Scientist’s note")) { showClues = false; showStation = false; }
+            if (GUI.Button(new Rect(500 + tab, 111, tab - 6, 32), "Survey clues")) { showClues = true; showStation = false; }
+            if (station && GUI.Button(new Rect(500 + tab * 2, 111, tab - 6, 32), "Station Seven")) showStation = true;
+            if (station && showStation)
+            {
+                float y = 152f;
+                foreach (var page in StationPages)
+                {
+                    GUI.Label(new Rect(500, y, 410, 26), page.title.ToUpperInvariant(), caption);
+                    float hgt = body.CalcHeight(new GUIContent(page.body), 410f);
+                    GUI.Label(new Rect(500, y + 24, 410, hgt), page.body, body);
+                    y += 30f + hgt;
+                }
+            }
+            else if (showClues)
             {
                 GUI.Label(new Rect(500, 157, 410, 34), "DAMAGE REPORT", caption);
                 GUI.Label(new Rect(500, 185, 410, 68), hasReport
                     ? "Landslide took out the ridge trail. The Ridge Door is cut off."
-                    : "Look for the survey post along the amber stakes west of the wreck.", body);
+                    : "Follow the stone cairns north-east up the beach to the survey cairn.", body);
                 GUI.Label(new Rect(500, 255, 410, 34), "PUMP LOG", caption);
                 GUI.Label(new Rect(500, 283, 410, 85), hasLog
                     ? "Water flooded the service tunnel behind the Pump Door. It’s impassable."
-                    : "The pale blue stakes lead inland from the post to the pump service path.", body);
+                    : "An old iron pipe runs west along the shore to the pump outfall.", body);
             }
             else
             {
                 GUI.Label(new Rect(500, 157, 410, 234), Note, body);
             }
 
+            if (!(station && showStation))
             GUI.Label(new Rect(500, 398, 412, 55),
-                "1 Ridge Door   2 Pump Door   3 Spillway Door\nW Wreck   S Survey post   P Pump log   • You", body);
-            if (found == 3 && !verified)
+                "1 Ridge Door   2 Pump Door   3 Spillway Door\nW Wreck   S Survey cairn   P Pump outfall   • You", body);
+            if (station && showStation) { }
+            else if (found == 3 && !verified)
             {
                 GUI.Label(new Rect(500, 460, 410, 32), "Which entrance is still usable?", caption);
                 if (GUI.Button(new Rect(500, 495, 125, 38), "Ridge Door")) choice = SurveyEntrance.Ridge;
@@ -107,6 +143,7 @@ namespace SilentSignal
             var map = new Rect(30, 111, 440, 440);
             if (outline != null) GUI.DrawTexture(map, outline);
             else Paint(map, Water);
+            DrawGrid(map);
             Marker(map, tower, Vector2.zero, "1");
             Marker(map, pump, new Vector2(-26f, 27f), "2");
             Marker(map, spillway, new Vector2(27f, 23f), "3", verified);
@@ -122,6 +159,22 @@ namespace SilentSignal
             GUI.matrix = previous;
             GUI.depth = previousDepth;
             return close;
+        }
+
+        static void DrawGrid(Rect map)
+        {
+            Color line = new Color(Ink.r, Ink.g, Ink.b, 0.22f);
+            var label = Style(12, FontStyle.Bold);
+            label.alignment = TextAnchor.MiddleCenter;
+            float cell = map.width / GridCells;
+            for (int i = 0; i <= GridCells; i++)
+            {
+                Paint(new Rect(map.x + i * cell - 0.5f, map.y, 1f, map.height), line);
+                Paint(new Rect(map.x, map.y + i * cell - 0.5f, map.width, 1f), line);
+                if (i == GridCells) continue;
+                GUI.Label(new Rect(map.x + i * cell, map.y + 1, cell, 14), ((char)('A' + i)).ToString(), label);
+                GUI.Label(new Rect(map.x + 1, map.y + i * cell + cell * 0.5f - 7, 14, 14), (i + 1).ToString(), label);
+            }
         }
 
         static GUIStyle Style(int size, FontStyle weight)

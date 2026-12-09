@@ -1,4 +1,3 @@
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -17,28 +16,34 @@ namespace SilentSignal
     ///  - If a hand, forearm, foot, shin or the chest still reaches the lens, the body casts shadows only
     ///    until it is clear. Walking, running and idling never come that close.
     ///  - Nothing is touched while another script (WakeUpIntro) has the camera on a different parent.
-    ///  - A small forward offset and a lower near clip keep the camera out of the chest.</summary>
+    ///  - The camera sits at the eyes (about 0.1 m in front of the head bone); a low near clip keeps the chest out of the lens.</summary>
     [DefaultExecutionOrder(1000)]
     public class FirstPersonBodyFix : MonoBehaviour
     {
         public float nearClip = 0.03f;
-        public float lookForward = 0.12f;
+        [Tooltip("Camera shift along the body's forward (metres). The view pivot sits 0.25 m ahead of the body; -0.17 puts the " +
+                 "eyes ~0.1 m in front of the head bone, so held things can be at arm's length rather than past it.")]
+        public float lookForward = -0.17f;
+        [Tooltip("Camera drop (metres) towards the body's real eye height (the head bone + ~0.09 m).")]
+        public float eyeDrop = 0.05f;
+        [Tooltip("Where the eyes sit from the top of the neck (up, forward) in metres. Looking down tips the head on the neck, so " +
+                 "the eyes move forward and down over the chest instead of staring into the collar.")]
+        public Vector2 eyeFromNeck = new Vector2(0.11f, 0.09f);
+        [Tooltip("Hide distance for the chest bones, which sit inside the torso (closer than hideDistance is fine).")]
+        public float chestHideDistance = 0.18f;
         public float releaseTime = 0.25f;
         public bool hideHead = true;
         public bool disableRootMotion = true;
         [Tooltip("Keep the neck at least this far below the camera (metres).")]
-        public float neckBelowCamera = 0.25f;
+        public float neckBelowCamera = 0.15f;
         [Tooltip("Keep the neck at least this far behind the camera (metres).")]
-        public float neckBehindCamera = 0.2f;
+        public float neckBehindCamera = 0.08f;
         [Tooltip("Keep the neck within this sideways distance of the camera (metres).")]
         public float neckSideways = 0.2f;
         [Tooltip("Largest lean of the hips away from upright (degrees). The jump clip dives ~80 degrees.")]
         public float maxBodyTilt = 25f;
         [Tooltip("If a hand, forearm, foot, shin or the chest comes this close to the camera, the body only casts shadows.")]
         public float hideDistance = 0.3f;
-
-        static readonly FieldInfo PitchField =
-            typeof(FirstPersonController).GetField("cameraPitch", BindingFlags.NonPublic | BindingFlags.Instance);
 
         FirstPersonController player;
         CharacterController body;
@@ -61,6 +66,8 @@ namespace SilentSignal
         Vector3 headScale = Vector3.one;
         bool ready, bodyHidden;
         Transform[] limbs;
+        float[] limbHide;
+        Vector3 restEye;
         SkinnedMeshRenderer[] skins;
         UnityEngine.Rendering.ShadowCastingMode[] skinShadows;
 
@@ -116,12 +123,14 @@ namespace SilentSignal
                     neck = anim.GetBoneTransform(HumanBodyBones.Neck);
                     hips = anim.GetBoneTransform(HumanBodyBones.Hips);
                     var found = new System.Collections.Generic.List<Transform>();
+                    var hide = new System.Collections.Generic.List<float>();
                     foreach (HumanBodyBones b in LimbBones)
                     {
                         Transform t = anim.GetBoneTransform(b);
-                        if (t != null) found.Add(t);
+                        if (t != null) { found.Add(t); hide.Add(b == HumanBodyBones.Chest || b == HumanBodyBones.UpperChest ? -1f : 1f); }
                     }
                     limbs = found.ToArray();
+                    limbHide = hide.ToArray();
                 }
                 skins = anim.GetComponentsInChildren<SkinnedMeshRenderer>(true);
                 skinShadows = new UnityEngine.Rendering.ShadowCastingMode[skins.Length];
@@ -130,13 +139,6 @@ namespace SilentSignal
             if (cam != null) cam.nearClipPlane = nearClip;
             groundLocal = transform.InverseTransformPoint(pivot.position);
             ready = true;
-        }
-
-        float Pitch()
-        {
-            if (PitchField != null) return (float)PitchField.GetValue(player);
-            float x = pivot.localEulerAngles.x;
-            return x > 180f ? x - 360f : x;
         }
 
         // True while something else (the wake-up intro) has the camera on another parent.
@@ -163,7 +165,7 @@ namespace SilentSignal
             if (weight > 0f)
             {
                 Vector3 lockedPos = transform.TransformPoint(groundLocal);
-                Quaternion lockedRot = transform.rotation * Quaternion.Euler(Pitch(), 0f, 0f);
+                Quaternion lockedRot = transform.rotation * player.ViewLocalRotation;
                 pivot.SetPositionAndRotation(
                     Vector3.Lerp(pivot.position, lockedPos, weight),
                     Quaternion.Slerp(pivot.rotation, lockedRot, weight));
@@ -172,7 +174,15 @@ namespace SilentSignal
             if (cam == null || borrowed) { SetBodyHidden(false); return; }
 
             cam.transform.localPosition = camBaseLocal;
-            cam.transform.position += transform.forward * lookForward;
+            cam.transform.position += transform.forward * lookForward - transform.up * eyeDrop;
+            restEye = cam.transform.position;
+            if (!Suspended)
+            {
+                // The head turns on the neck: pitching moves the eyes along an arc, not just their direction.
+                Vector3 e = new Vector3(0f, eyeFromNeck.x, eyeFromNeck.y);
+                Vector3 turned = Quaternion.Euler(player.Pitch, 0f, 0f) * e;
+                cam.transform.position += transform.TransformVector(turned - e);
+            }
             if (!Suspended) HeadMotion(grounded);
             cam.transform.position += CameraOffset;
             KeepBodyUpright();
@@ -199,8 +209,11 @@ namespace SilentSignal
             Vector3 eye = cam.transform.position;
             bool tooClose = false;
             float limit = Suspended ? 0.12f : hideDistance;
-            foreach (Transform t in limbs)
-                if ((t.position - eye).sqrMagnitude < limit * limit) { tooClose = true; break; }
+            for (int i = 0; i < limbs.Length; i++)
+            {
+                float l = limbHide != null && i < limbHide.Length && limbHide[i] < 0f ? Mathf.Min(limit, chestHideDistance) : limit;
+                if ((limbs[i].position - eye).sqrMagnitude < l * l) { tooClose = true; break; }
+            }
             clearTime = tooClose ? 0f : clearTime + Time.deltaTime;
             if (tooClose) SetBodyHidden(true);
             else if (clearTime > 0.15f) SetBodyHidden(false);
@@ -247,7 +260,8 @@ namespace SilentSignal
         void KeepBodyOutOfCamera()
         {
             if (neck == null || hips == null) return;
-            Vector3 camLocal = transform.InverseTransformPoint(cam.transform.position);
+            // Measured from the eyes at a level gaze: looking down must not shove the skeleton down.
+            Vector3 camLocal = transform.InverseTransformPoint(restEye);
             Vector3 neckLocal = transform.InverseTransformPoint(neck.position);
             Vector3 limited = new Vector3(
                 Mathf.Clamp(neckLocal.x, camLocal.x - neckSideways, camLocal.x + neckSideways),

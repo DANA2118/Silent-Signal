@@ -4,8 +4,8 @@ using UnityEngine.SceneManagement;
 namespace SilentSignal.World
 {
     /// <summary>Brings the island to life: sky, ocean, birds, surf, sea mist, wreckage and graphics.
-    /// Installs itself when the environment scene (Ch01_Env) loads, so no scene has to be edited and the
-    /// Island is never moved. Tune everything in Resources/IslandAmbienceSettings.</summary>
+    /// Installs itself when the environment scene (Ch01_Env) loads, so no scene has to be edited. The Island is only
+    /// levelled at runtime (see IslandLevel). Tune everything in Resources/IslandAmbienceSettings.</summary>
     public class IslandAmbience : MonoBehaviour
     {
         public static IslandAmbience Active { get; private set; }
@@ -53,6 +53,7 @@ namespace SilentSignal.World
                 if (sea != null) { Vector3 p = sea.transform.position; p.y = SeaLevel; sea.transform.position = p; }
             }
 
+            IslandLevel.Ensure(scene, SeaLevel); // the scan is tilted: level its waterline onto the sea first
             Physics.SyncTransforms();
             GameObject island = FindRoot(scene, "MODELS_GO_HERE");
             Vector2 center = settings.wakeSite;
@@ -99,6 +100,24 @@ namespace SilentSignal.World
         {
             if (Active == this) Active = null;
             if (Shore?.Texture != null) Destroy(Shore.Texture);
+        }
+
+        /// <summary>Height of the water's edge as it reads near p. Most of the scan's shore meets the sea, but its south
+        /// beaches lie on a raised shelf (the scan is not level) where the painted shallows are the visible waterline:
+        /// there the lowest ground within the radius, a few metres below p at most, stands in for the sea.</summary>
+        public static float WaterlineNear(Vector3 p, float sea, float radius = 16f)
+        {
+            if (p.y - sea < 3f) return sea;
+            float low = p.y;
+            for (float dx = -radius; dx <= radius; dx += 2f)
+                for (float dz = -radius; dz <= radius; dz += 2f)
+                {
+                    if (dx * dx + dz * dz > radius * radius) continue;
+                    if (!Physics.Raycast(new Vector3(p.x + dx, p.y + 30f, p.z + dz), Vector3.down, out RaycastHit hit, 40f,
+                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
+                    if (hit.point.y > p.y - 4f) low = Mathf.Min(low, hit.point.y); // ignore the skirt's drop to the real sea
+                }
+            return low + 0.3f;
         }
 
         /// <summary>The camera the player looks through.</summary>

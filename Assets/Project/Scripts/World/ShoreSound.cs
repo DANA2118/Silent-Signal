@@ -71,6 +71,7 @@ namespace SilentSignal.World
 
             for (int i = 0; i < sources.Length; i++)
             {
+                if (sources[i] == null) continue;
                 Transform t = sources[i].transform;
                 t.position = Vector3.Lerp(t.position, targets[i], 1f - Mathf.Exp(-Time.deltaTime * 1.5f));
                 float target = a.Settings.surfVolume * (i == 0 ? 1f : 0.7f) * SurvivorVoice.Duck;

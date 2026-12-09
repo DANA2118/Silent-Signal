@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IslandAmbienceSettings
   m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.World.IslandAmbienceSettings
   environmentScene: Ch01_Env
-  wakeSite: {x: -120, y: 180}
+  wakeSite: {x: 115.5, y: -172.5}
   skyShader: {fileID: 4800000, guid: 5cfe2b57b5a789e4a9bc23bf0579deef, type: 3}
   oceanShader: {fileID: 4800000, guid: d832b3dcf391baa4bb51cd803b4b93c5, type: 3}
   birdShader: {fileID: 4800000, guid: fa214d27a13c29145b660e4a250048b4, type: 3}

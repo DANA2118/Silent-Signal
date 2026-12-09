@@ -22,6 +22,15 @@
 | IslandTunnelRoute, IslandSpillwayEntrance | Tunnel entrance and traversal |
 | FirstPersonController (+ FirstPersonBodyFix) | Player movement and first-person camera |
 | GameEvents, ObjectiveManager, Inventory | Event bus, objectives, items |
+| Story/StationSeven | Climb to the summit (old cable, scree, cairns), Station Seven hub, power panel, coax link, tuning |
+| Story/RescueEnding | Distress call, grid-reference picker, storm lantern, dusk, driftwood beacon, rescue boat, ending |
+| Story/NaturalClues | Re-dresses the survey clues as natural objects (cairns, pump pipe, outfall, log bridge) |
+| Story/IslandDressing | Sparse island set dressing: tide-line wrack, whale/seal/goat bones, scrub, dead wood, cable drums |
+| Story/StoryKit, StoryProps, StoryRoute, RescueBoat, StoryArt | Shared helpers: ground sampling, kit spawning, cairns/tubes/bones, A* routes, the RIB |
+| Audio/SynthAudio | Procedural sound effects (levers, sparks, static, fire, diesel, horn, creaks, scree) |
+| Editor: Silent Signal > Story > Link Story Art / Optimise Nature Kit | Rebuild StoryArt.asset after adding models; decimate the Poly Haven kit |
+
+All Story scripts install at runtime when IslandSurvival loads. They make no scene edits.
 
 ## Who owns what
 - Danuka: player, systems  |  Manditha: world, art, effects  |  Dhanitha: puzzles, interiors, audio
