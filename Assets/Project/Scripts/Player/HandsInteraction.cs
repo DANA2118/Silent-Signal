@@ -450,14 +450,15 @@ namespace SilentSignal
         public Action onClosed;
 
         /// <summary>Held page: this far from the eyes, and this far below them (chest height), face tilted to the eyes.</summary>
-        const float ReadDistance = 0.45f, ReadDrop = 0.27f;
+        static float ReadDistance => HandTuning.Get.readDistance;
+        static float ReadDrop => HandTuning.Get.readDrop;
         /// <summary>Most of the view the held page may cover (its larger side, as a fraction of the view height).</summary>
         const float MaxViewFraction = 0.4f;
         /// <summary>After taking it, he stands back this far (flat) from where it was, to read it.</summary>
         const float BackClearance = 0.85f;
         /// <summary>Nearest (level, in front of the eyes) the page is ever held.</summary>
         const float MinAhead = 0.16f;
-        float heldDistance = ReadDistance;
+        float heldDistance = 0.45f;
 
         Vector3 pos0, scale0;
         Quaternion rot0;
@@ -485,9 +486,14 @@ namespace SilentSignal
             pos0 = transform.position;
             rot0 = transform.rotation;
             scale0 = transform.localScale;
+            if (keep) ReadingPaper.Dress(gameObject);
             renderers = GetComponentsInChildren<Renderer>();
             // One hand takes it off the wall / out of the box (waits until the hand is really on it).
-            yield return Reach(() => transform.position, false, HandShape.Pinch, 0.25f, null, 0.05f);
+            for (float t = 0f; t < 0.25f || (Hands != null && !Hands.Reached(false) && t < 2.75f); t += Time.deltaTime)
+            {
+                PinchHands(false);     // the right hand takes it by its side edge
+                yield return null;
+            }
             IChapterPlayer p = ChapterPlayerLookup.Find();
             p?.SetControlEnabled(false);
             lookStart = (p as FirstPersonController)?.Pitch ?? 0f;
@@ -506,7 +512,7 @@ namespace SilentSignal
                 yield return null;
             }
             // A moment with the page in both hands, then show the close-up reading model.
-            for (float k = 0f; k < 0.3f; k += Time.deltaTime) { Hands?.BackAway(pos0, BackClearance); HoldAtChest(); LookAtPage(p); yield return null; }
+            for (float k = 0f; k < HandTuning.Get.readPause; k += Time.deltaTime) { Hands?.BackAway(pos0, BackClearance); HoldAtChest(); LookAtPage(p); yield return null; }
             Show(false);
             readingPaper = ReadingPaper.Create(Camera.main, title, body);
             moving = false;
@@ -595,8 +601,9 @@ namespace SilentSignal
             return mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, scale0) : scale0;
         }
 
-        /// <summary>Thumb and fingers on the two lower corners of the page, wrists below them: no crossing.</summary>
-        void PinchHands()
+        /// <summary>The way a person holds a sheet: thumbs on the front at the side margins, below the middle, fingers
+        /// behind it, wrists out to each side.</summary>
+        void PinchHands(bool both = true)
         {
             if (Hands == null || Hands.View == null) return;
             Transform v = Hands.View;
@@ -612,10 +619,10 @@ namespace SilentSignal
                 halfW += Mathf.Abs(Vector3.Dot(ax, across));
                 halfH += Mathf.Abs(Vector3.Dot(ax, up));
             }
-            Vector3 low = transform.position - up * (halfH - 0.02f) - toEyes * 0.012f - up * 0.05f;
-            float inset = Mathf.Max(0.03f, halfW - 0.025f);
-            Hands.Hold(true, low - across * inset, (up + across * 0.3f).normalized, toEyes, HandShape.Pinch);
-            Hands.Hold(false, low + across * inset, (up - across * 0.3f).normalized, toEyes, HandShape.Pinch);
+            Vector3 mid = transform.position - up * (halfH * HandTuning.Get.paperGripLow);
+            float inset = Mathf.Max(0.02f, halfW - HandTuning.Get.paperEdgeInset);
+            if (both) Hands.HoldPage(true, mid - across * inset, across + up * HandTuning.Get.paperFingerTilt, toEyes);
+            Hands.HoldPage(false, mid + across * inset, -across + up * HandTuning.Get.paperFingerTilt, toEyes);
         }
 
         void Update()

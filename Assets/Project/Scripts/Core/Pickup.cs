@@ -24,6 +24,9 @@ namespace SilentSignal
         /// <summary>Optional: poses the hands itself for this much of the work (0..1), instead of the default grips.</summary>
         public Action<float> hands;
         public Action collected;
+        /// <summary>Optional: a page he reads once the work is done; putting it away is what collects it.</summary>
+        public Func<Readable> readFirst;
+        bool readingFirst;
 
         float t;
         bool holding, reaching;
@@ -39,7 +42,7 @@ namespace SilentSignal
         {
             get
             {
-                if (Inventory.Has(item)) return "";
+                if (Inventory.Has(item) || readingFirst) return "";
                 if (!CanCollect) return "Read the island survey first";
                 return string.IsNullOrEmpty(interactionPrompt) ? (keepProp ? "Search " : "Pick up ") + displayName : interactionPrompt;
             }
@@ -145,9 +148,18 @@ namespace SilentSignal
             Hands.Grab(true, a - side - jiggle, shape);
         }
 
-        void Collect()
+        protected virtual void Collect()
         {
             if (Inventory.Has(item) || !CanCollect) return;
+            Readable page = readFirst?.Invoke();
+            readFirst = null;
+            if (page != null)
+            {
+                readingFirst = true;
+                page.onClosed = () => { readingFirst = false; Collect(); };
+                page.Begin();
+                return;
+            }
             Inventory.Add(item);
             collected?.Invoke();
             if (!keepProp)

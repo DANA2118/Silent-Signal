@@ -180,8 +180,12 @@ namespace SilentSignal
             Vector3 fingersTo = (forearm * 0.7f + cam.up * 0.45f - cam.right * (side * 0.08f)).normalized;
             // Palm towards his eyes, then turned over (thumb rolling outwards) to look at the backs.
             Vector3 palmFacing = (-cam.forward - cam.right * (side * 0.3f)).normalized;
-            Vector3 palmTo = Quaternion.AngleAxis(178f * Mathf.SmoothStep(0f, 1f, turnOver) * side, fingersTo) * palmFacing;
+            float rollDegrees = 178f * Mathf.SmoothStep(0f, 1f, turnOver) * side;
+            Vector3 palmTo = Quaternion.AngleAxis(rollDegrees, fingersTo) * palmFacing;
             arm.Orient(fingersTo, palmTo);
+            // A wrist cannot turn half a turn on its own: the forearm and the upper arm carry most of it (ArmTwist
+            // then spreads that over the skin), so the whole arm rolls over, not just the hand.
+            arm.ShareRoll(rollDegrees);
 
             // Fingers: relaxed, flexing slowly while he checks them, spread, then a loose fist.
             float flex = Mathf.Sin(Mathf.Clamp01((t - 1.5f) / 1.0f) * Mathf.PI) * 18f;
