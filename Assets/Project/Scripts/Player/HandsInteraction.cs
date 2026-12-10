@@ -678,11 +678,21 @@ namespace SilentSignal
                 hintStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(13, Screen.height / 52), alignment = TextAnchor.MiddleCenter };
                 hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
             }
-            float w = Mathf.Min(Screen.width * 0.42f, 620f), h = Mathf.Min(Screen.height * 0.6f, 520f);
+            // Handwriting on title and body alike (re-stamped each frame: the styles are cached, and a font that
+            // was missing at first creation must not leave the note in the default font for good).
+            titleStyle.font = bodyStyle.font = IslandSurveyNotebook.HandFont;
+            float w = Mathf.Min(Screen.width * 0.42f, 620f), h = Mathf.Min(Screen.height * 0.66f, 560f);
             var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f - Screen.height * 0.03f, w, h);
             GUI.DrawTexture(r, paperTex);
             var inner = new Rect(r.x + 28f, r.y + 22f, r.width - 56f, r.height - 44f);
             float th = titleStyle.CalcHeight(new GUIContent(title), inner.width);
+            // Shrink the writing until the whole body fits the sheet instead of running off its bottom edge
+            // (the Handlee line height is taller than the default font's at the same size).
+            float availH = inner.height - th - 12f;
+            int fitSize = Mathf.Max(14, Screen.height / 46);
+            bodyStyle.fontSize = fitSize;
+            while (fitSize > 12 && bodyStyle.CalcHeight(new GUIContent(body), inner.width) > availH)
+                bodyStyle.fontSize = --fitSize;
             GUI.Label(new Rect(inner.x, inner.y, inner.width, th), title, titleStyle);
             GUI.Label(new Rect(inner.x, inner.y + th + 12f, inner.width, inner.height - th - 12f), body, bodyStyle);
             if (reading) GUI.Label(new Rect(0f, r.yMax + 14f, Screen.width, 28f), "E   " + closeVerb, hintStyle);

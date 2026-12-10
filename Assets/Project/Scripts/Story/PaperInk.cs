@@ -33,7 +33,7 @@ namespace SilentSignal.Story
         int passes;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { done.Clear(); inkMat = null; inkMatLate = null; }
+        static void ResetStatics() { done.Clear(); inkMat = null; inkMatLate = null; font = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook()
@@ -129,7 +129,7 @@ namespace SilentSignal.Story
 
         static void Face(Transform holder, Vector3 centre, Vector3 normal, Vector3 up, float depth, float w, float h, string title, string body)
         {
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null) font = IslandSurveyNotebook.HandFont;
             if (inkMat == null)
             {
                 // The font's own material draws on top of everything; a copy that tests depth sits on the paper like ink.

@@ -4,6 +4,7 @@ Third-party assets used in Silent Signal. Add every new one here: what it is, wh
 
 | Asset | In the project | Author | License | Source |
 |---|---|---|---|---|
+| Handlee | `Assets/Project/Resources/Handlee-Regular.ttf` | Joe Prince, Vissol Ltd. | SIL Open Font License 1.1 | Supplied font |
 | tunnel.glb | Tunnel to the inland landing | pierre391 | CC BY 4.0 | Sketchfab |
 | "Tysfiord, Smashed boat." | `Art/Models/Props/tysfiord_smashed_boat..glb` (original scan); `SmashedBoat_Tysfjord.glb` (grass removed, reduced for the game) | zhenkoest | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/tysfiord-smashed-boat-81565158ac364dfda85dd51d04c58d1e |
 | Poly Haven nature and props kit (44 models): rock_moss_set_01/02, boulder_01, rock_07, rock_09, stone_01, dead_tree_trunk(_02), tree_stump_01/02, dry_branches_medium_01, root_cluster_01, shrub_02/03/04, shrub_sorrel_01, fern_02, nettle_plant, weed_plant_02, moss_01, grass_bermuda_01, Barrel_01, barrel_03, oil_tin, ammo_box, old_military_crate, metal_jerrycan, Lantern_01, utility_box_01/02, portable_generator, modular_electric_cables, caged_hanging_light, security_light, metal_toolbox, rusted_spade_01, propane_tank, ocean_buoy, life_jacket, lambis_shell, portable_searchlight, modular_industrial_pipes_01, stone_fire_pit, vintage_radio_transceiver | `Art/Models/Nature/PolyHaven/` (decimated for the game) | Poly Haven artists | CC0 | https://polyhaven.com/models |
