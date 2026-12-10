@@ -20,6 +20,7 @@ namespace SilentSignal
         public static event System.Action<string> OnPuzzleSolved;
         public static event System.Action OnNetworkRestored;
         public static event System.Action<ObjectiveId> OnObjectiveChanged;
+        public static event System.Action<string> OnObjectiveCompleted;
         public static event System.Action<ChapterId> OnChapterStarted;
         public static event System.Action<string> OnToast;
         public static event System.Action<string, float> OnSubtitle;
@@ -29,6 +30,7 @@ namespace SilentSignal
         public static void PuzzleSolved(string id) { OnPuzzleSolved?.Invoke(id); }
         public static void NetworkRestored() { OnNetworkRestored?.Invoke(); }
         public static void ObjectiveChanged(ObjectiveId id) { OnObjectiveChanged?.Invoke(id); }
+        public static void ObjectiveCompleted(string text) { OnObjectiveCompleted?.Invoke(text); }
         public static void ChapterStarted(ChapterId id) { OnChapterStarted?.Invoke(id); }
         public static void Toast(string text) { OnToast?.Invoke(text); }
         public static void Subtitle(string text, float seconds) { OnSubtitle?.Invoke(text, seconds); }
@@ -38,7 +40,7 @@ namespace SilentSignal
         static void ResetStatics()
         {
             OnItemCollected = null; OnPuzzleSolved = null; OnNetworkRestored = null;
-            OnObjectiveChanged = null; OnChapterStarted = null; OnToast = null;
+            OnObjectiveChanged = null; OnObjectiveCompleted = null; OnChapterStarted = null; OnToast = null;
             OnSubtitle = null; OnContactEstablished = null;
         }
     }

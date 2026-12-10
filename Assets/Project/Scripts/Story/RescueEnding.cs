@@ -81,7 +81,7 @@ namespace SilentSignal.Story
 
             if (StationSeven.Stage(ObjectiveId.ReturnToCove) && lanternTaken && pile != null &&
                 (StoryKit.Flat(pile.position - p)).magnitude < 30f)
-                ObjectiveManager.Set(ObjectiveId.LightSignal);
+                ObjectiveManager.Advance(ObjectiveId.LightSignal);
 
             if (StationSeven.Stage(ObjectiveId.MeetRescue) && arrived && !ended && landingPoint != null &&
                 ((StoryKit.Flat(landingPoint.position - p)).magnitude < 3.5f || (StoryKit.Flat(boat.position - p)).magnitude < 13f))
@@ -273,7 +273,7 @@ namespace SilentSignal.Story
             yield return Say("RESCUE WATCH: Station Seven, we hear you. Give us a landing point.");
             station.RadioOneShot(SynthAudio.RelayClick, 0.6f);
             yield return Say("There's a cove beside the wreck. I'm sending the survey reference now.");
-            ObjectiveManager.Set(ObjectiveId.SendLandingPoint);
+            ObjectiveManager.Advance(ObjectiveId.SendLandingPoint);
             calling = false;
             GameEvents.Toast("Check the wreck's grid square on your survey map [M]");
             OpenPicker();
@@ -318,7 +318,7 @@ namespace SilentSignal.Story
             yield return Say("RESCUE WATCH: Received. Head back to the cove and light the signal beacon. We'll look for you there.");
             station.RadioLoop(SynthAudio.Static, 0.05f);
             calling = false;
-            ObjectiveManager.Set(ObjectiveId.ReturnToCove);
+            ObjectiveManager.Advance(ObjectiveId.ReturnToCove);
             duskFrom = Time.time;
             yield return new WaitForSeconds(1f);
             Think("It'll be dark soon. That storm lantern on the shelf... the driftwood by the wreck will take a flame. Follow the cairns down.");
@@ -403,7 +403,7 @@ namespace SilentSignal.Story
             fireLit = true;
             SynthAudio.At(SynthAudio.Ignite, pile.position + Vector3.up, 1f);
             BuildFire(pile.position);
-            ObjectiveManager.Set(ObjectiveId.MeetRescue);
+            ObjectiveManager.Advance(ObjectiveId.MeetRescue);
             StartCoroutine(Rescue());
         }
 
@@ -630,7 +630,7 @@ namespace SilentSignal.Story
         IEnumerator End()
         {
             ended = true;
-            ObjectiveManager.Set(ObjectiveId.ContactEstablished);
+            ObjectiveManager.Advance(ObjectiveId.ContactEstablished);
             yield return Say("RESCUE CREW: Got you. You're safe now. Let's get you home.");
             GameEvents.ContactEstablished();
             yield return new WaitForSeconds(9f);

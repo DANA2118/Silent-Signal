@@ -56,6 +56,7 @@ namespace SilentSignal.Story
         [Header("Existing project models")]
         public GameObject rescueBoat;
         public GameObject fieldCrate;
+        public GameObject readingPaper;
 
         [Header("Recorded ambience")]
         public AudioClip wind;

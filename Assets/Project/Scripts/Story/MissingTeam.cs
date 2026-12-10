@@ -422,8 +422,9 @@ namespace SilentSignal.Story
             var cabinet = desk.AddComponent<BoxCollider>();
             cabinet.center = new Vector3(0f, 0.38f, -0.02f);
             cabinet.size = new Vector3(1.49f, 0.75f, 0.64f);
-            StoryKit.Slab("Drawer floor", drawer, drawer.TransformPoint(new Vector3(-0.5f, 0.55f, 0f)),
-                facing, new Vector3(0.39f, 0.018f, 0.57f), drawerWood, 0.5f, false);
+            const float floorY = 0.55f, floorThickness = 0.018f;
+            StoryKit.Slab("Drawer floor", drawer, drawer.TransformPoint(new Vector3(-0.5f, floorY, -0.08f)),
+                facing, new Vector3(0.36f, floorThickness, 0.40f), drawerWood, 0.5f, false);
 
             var handle = new GameObject("Drawer pull");
             handle.transform.SetParent(drawer, false);
@@ -436,14 +437,18 @@ namespace SilentSignal.Story
             pull.setValue = v => { travel = v; drawer.localPosition = Vector3.forward * (0.40f * v); };
             pull.released = v => { if (v > 0.9f) pull.setValue(1f); };
 
-            Vector3 fusePosition = new Vector3(-0.5f, 0.61f, 0.17f);
+            Vector3 fusePosition = new Vector3(-0.5f, 0.60f, -0.035f);
             mainFuse = Part("Main fuse", drawer.TransformPoint(fusePosition), facing, () => travel >= 0.85f && !fuseFitted, "the main fuse");
             mainFuse.transform.SetParent(drawer, true);
+            StoryKit.SitOn(mainFuse.gameObject, drawer.TransformPoint(new Vector3(0f, floorY + floorThickness * 0.5f, 0f)).y);
             var pickupSound = mainFuse.onTaken;
             mainFuse.onTaken = () =>
             {
+                bool fromDrawer = mainFuse.transform.parent == drawer;
                 mainFuse.transform.SetParent(room, true);
                 pickupSound();
+                if (fromDrawer && ObjectiveManager.Current == ObjectiveId.RestoreHubPower)
+                    GameEvents.ObjectiveCompleted("Main fuse collected");
             };
 
             GameObject holder = station.FuseMount.gameObject;
@@ -457,6 +462,8 @@ namespace SilentSignal.Story
                 foreach (Collider c in item.GetComponentsInChildren<Collider>()) c.enabled = false;
                 holder.GetComponent<Collider>().enabled = false;
                 fuseFitted = true;
+                if (ObjectiveManager.Current == ObjectiveId.RestoreHubPower)
+                    GameEvents.ObjectiveCompleted("Main fuse fitted");
                 SynthAudio.At(SynthAudio.PlugClick, holder.transform.position, 0.9f);
                 StoryKit.Think("Fuse is in. Now the panel should hold.");
             };

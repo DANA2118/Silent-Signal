@@ -437,7 +437,7 @@ namespace SilentSignal
     }
 
     /// <summary>A page, card or note: he takes it in his hands, brings it up to chest height to read, and the text
-    /// opens as a panel. While the panel is open the page and his hands are put away (nothing shows through it).</summary>
+    /// appears on a close-up model of the paper.</summary>
     public class Readable : HandsInteractable
     {
         public static Readable Open { get; private set; }
@@ -465,6 +465,7 @@ namespace SilentSignal
         Renderer[] renderers;
         GUIStyle titleStyle, bodyStyle, hintStyle;
         static Texture2D paperTex;
+        ReadingPaper readingPaper;
         static readonly RaycastHit[] wallHits = new RaycastHit[8];
 
         public override string Prompt => reading || moving || (available != null && !available()) ? "" : verb + " " + Name;
@@ -504,9 +505,10 @@ namespace SilentSignal
                 LookAtPage(p);
                 yield return null;
             }
-            // A moment with the page in both hands, then the text: page and hands go away behind the panel.
+            // A moment with the page in both hands, then show the close-up reading model.
             for (float k = 0f; k < 0.3f; k += Time.deltaTime) { Hands?.BackAway(pos0, BackClearance); HoldAtChest(); LookAtPage(p); yield return null; }
             Show(false);
+            readingPaper = ReadingPaper.Create(Camera.main, title, body);
             moving = false;
             reading = true;
         }
@@ -629,10 +631,11 @@ namespace SilentSignal
         {
             reading = false;
             moving = true;
-            // Hands come back up to the hidden page under the panel, then the panel goes and the page is in his hands.
+            // Bring the hands back to the page before returning from the close-up.
             showPanel = true;
             for (float k = 0f; k < 1f && Hands != null && !(Hands.Reached(true) && Hands.Reached(false)); k += Time.deltaTime) { HoldAtChest(); yield return null; }
             showPanel = false;
+            HideReadingPaper();
             Show(true);
             SynthAudio.At(World.StoryMoments.Rustle, transform.position, 0.45f, UnityEngine.Random.Range(1f, 1.2f), 5f);
             Vector3 a = transform.position;
@@ -660,9 +663,31 @@ namespace SilentSignal
 
         bool showPanel;
 
+        void HideReadingPaper()
+        {
+            if (readingPaper == null) return;
+            readingPaper.gameObject.SetActive(false);
+            Destroy(readingPaper.gameObject);
+            readingPaper = null;
+        }
+
         void OnGUI()
         {
             if (!reading && !showPanel) return;
+            if (hintStyle == null)
+            {
+                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(13, Screen.height / 52), alignment = TextAnchor.MiddleCenter };
+                hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
+            }
+            if (readingPaper != null)
+            {
+                if (reading)
+                {
+                    float hintY = Mathf.Min(Screen.height * 0.93f, Screen.height - 28f);
+                    GUI.Label(new Rect(0f, hintY, Screen.width, 28f), "E   " + closeVerb, hintStyle);
+                }
+                return;
+            }
             if (paperTex == null)
             {
                 paperTex = new Texture2D(1, 1);
@@ -675,8 +700,6 @@ namespace SilentSignal
                 titleStyle.normal.textColor = new Color(0.18f, 0.15f, 0.12f);
                 bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(14, Screen.height / 46), wordWrap = true };
                 bodyStyle.normal.textColor = new Color(0.16f, 0.14f, 0.12f);
-                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(13, Screen.height / 52), alignment = TextAnchor.MiddleCenter };
-                hintStyle.normal.textColor = new Color(1f, 1f, 1f, 0.85f);
             }
             // Handwriting on title and body alike (re-stamped each frame: the styles are cached, and a font that
             // was missing at first creation must not leave the note in the default font for good).
@@ -702,6 +725,7 @@ namespace SilentSignal
         {
             // Hidden mid-read (the hub hidden, a scene change): coroutines stop here, so put the page back and
             // reset, or it would stay "moving" with no prompt.
+            HideReadingPaper();
             Show(true);
             if (moving || reading || showPanel)
             {

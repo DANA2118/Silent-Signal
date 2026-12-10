@@ -291,5 +291,6 @@ MonoBehaviour:
   metalPlate: {fileID: 2100000, guid: 285baaaa3eb32e74ca49d5fe3a9545df, type: 2}
   rescueBoat: {fileID: -6689036041284674117, guid: 44e039a3a9584b64984062128712ff98, type: 3}
   fieldCrate: {fileID: 8442216371087501922, guid: e96c7d6fb5990be4f9372bce7b6763ce, type: 3}
+  readingPaper: {fileID: -6689036041284674117, guid: 66631a236dfd07f4cb6c5c5746111191, type: 3}
   wind: {fileID: 8300000, guid: af5b925df90f48344aa1d34b5aabe9a7, type: 3}
   forest: {fileID: 8300000, guid: 6596fc438b21fd04691a6bc79d2b45bf, type: 3}

@@ -102,6 +102,7 @@ namespace SilentSignal.EditorTools
 
             art.rescueBoat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Art/Models/Props/fishingboat.glb");
             art.fieldCrate = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Environment/Prop_wooden_crate_low_poly_pbr.prefab");
+            art.readingPaper = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Scenes/paper.glb");
             art.wind = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Audio/SFX/Environment/IslandWind.mp3");
             art.forest = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Audio/SFX/Environment/ForestAmbience.mp3");
 

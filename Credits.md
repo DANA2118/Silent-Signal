@@ -4,6 +4,7 @@ Third-party assets used in Silent Signal. Add every new one here: what it is, wh
 
 | Asset | In the project | Author | License | Source |
 |---|---|---|---|---|
+| Paper | Close-up note model with handwritten ink and a notebook page rendered from the model | jacques_3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Sketchfab](https://sketchfab.com/3d-models/paper-c0c7eab3aa254a14913384fa43d6109e) |
 | Old Desk | Station desk with the top drawer separated for animation | KloWorks | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/old-desk-9a2901fc13894779bc7f0323086d6e23 |
 | Lowpoly Electric Panel Board | Station fuse board with a removable fuse holder added in Unity | aneesh.roofoflights | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/lowpoly-electric-panel-board-5075d1d8681348f0bee842e0a5a12d23 |
 | Handlee | `Assets/Project/Resources/Handlee-Regular.ttf` | Joe Prince, Vissol Ltd. | SIL Open Font License 1.1 | Supplied font |

@@ -56,6 +56,13 @@ namespace SilentSignal
             GameEvents.ObjectiveChanged(id);
         }
 
+        public static void Advance(ObjectiveId next)
+        {
+            string completed = next != Current && Texts.TryGetValue(Current, out string text) ? text : null;
+            Set(next);
+            if (completed != null) GameEvents.ObjectiveCompleted(completed);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Current = ObjectiveId.None; }
     }
