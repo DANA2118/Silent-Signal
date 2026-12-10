@@ -3,10 +3,12 @@ using UnityEngine.SceneManagement;
 
 namespace SilentSignal
 {
-    /// <summary>Placeholder menu (OnGUI). Member C replaces it with a proper Canvas menu.</summary>
+    /// <summary>Opening artwork and controls for the island story.</summary>
     [DefaultExecutionOrder(-1000)]
     public class MainMenu : MonoBehaviour
     {
+        [SerializeField] Texture2D openingArtwork;
+
         void Start()
         {
             Scene menuScene = gameObject.scene;
@@ -44,21 +46,30 @@ namespace SilentSignal
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
             float w = Screen.width / s;
 
-            var title = new GUIStyle(GUI.skin.label) { fontSize = 96, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            title.normal.textColor = Color.white;
-            var sub = new GUIStyle(title) { fontSize = 30, fontStyle = FontStyle.Normal };
-            sub.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            if (openingArtwork != null)
+                DrawOpeningArtwork(w);
+
             var btn = new GUIStyle(GUI.skin.button) { fontSize = 36 };
-
-            GUI.Label(new Rect(0, 240, w, 120), "THE SILENT SIGNAL", title);
-            GUI.Label(new Rect(0, 360, w, 50), "You do not fight the island. You listen to it.", sub);
-
             if (GUI.Button(new Rect(w / 2 - 200, 520, 400, 80), "START", btn))
                 StartStory();
             if (GUI.Button(new Rect(w / 2 - 200, 620, 400, 80), "QUIT", btn))
             {
                 Application.Quit();
             }
+        }
+
+        void DrawOpeningArtwork(float width)
+        {
+            const float height = 1080f;
+            float aspectRatio = width / height;
+            float artworkAspectRatio = (float)openingArtwork.width / openingArtwork.height;
+            float visibleWidth = Mathf.Min(1f, aspectRatio / artworkAspectRatio);
+            float visibleHeight = Mathf.Min(1f, artworkAspectRatio / aspectRatio);
+
+            // Give the title more room at the top when a wide window crops the artwork.
+            var artworkUV = new Rect((1f - visibleWidth) * 0.5f,
+                (1f - visibleHeight) * 0.78f, visibleWidth, visibleHeight);
+            GUI.DrawTextureWithTexCoords(new Rect(0, 0, width, height), openingArtwork, artworkUV, false);
         }
 
         void StartStory()

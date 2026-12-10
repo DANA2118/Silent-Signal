@@ -148,6 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7ad5f4a82c71b34aba49979a59cfdfc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SilentSignal.MainMenu
+  openingArtwork: {fileID: 2800000, guid: 161a3f8eecc8784408345042876e5f6b, type: 3}
 --- !u!4 &55854455
 Transform:
   m_ObjectHideFlags: 0
