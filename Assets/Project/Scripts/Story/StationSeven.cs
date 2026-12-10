@@ -776,7 +776,9 @@ namespace SilentSignal.Story
                     t.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
                     var mesh = new Mesh();
                     mesh.vertices = new[] { new Vector3(-0.025f, -0.02f, 0f), new Vector3(0f, 0.025f, 0f), new Vector3(0.025f, -0.02f, 0f) };
-                    mesh.triangles = new[] { 0, 1, 2, 0, 2, 1 };
+                    // The symbol faces the room. Opposite faces sharing these vertices cancel their normals
+                    // and produce a bright bloom artifact in the lit shader.
+                    mesh.triangles = new[] { 0, 2, 1 };
                     mesh.RecalculateNormals();
                     t.AddComponent<MeshFilter>().sharedMesh = mesh;
                     t.AddComponent<MeshRenderer>().sharedMaterial = ink;
