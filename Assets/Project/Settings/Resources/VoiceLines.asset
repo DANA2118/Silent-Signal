@@ -46,13 +46,13 @@ MonoBehaviour:
   - file: VO_Ch01_06_TunnelAir
     text: Cold air is coming out of that doorway. The tunnel must run under the hill.
     direction: Wary, quieter. A shiver in 'Cold air'.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 46e035be769f0e64c87e2295c969e729, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_07_DontWander
     text: I shouldn't wander off yet. Whatever washed up by the boat might help me.
     direction: Tired, reminding himself. Soft, under the breath.
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: ddfa8341a29bd404283f3f17e222130d, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_08_FindStation
@@ -62,158 +62,290 @@ MonoBehaviour:
     speaker: 0
     volume: 1
   - file: VO_Ch01_09_Mayday
-    text: 'Mayday. This is Station Seven. My boat wrecked, and I''m stranded on the island. Can anyone hear me?'
+    text: Mayday. This is Station Seven. My boat wrecked, and I'm stranded on the island. Can anyone hear me?
     direction: 'Into a radio handset: urgent, strained, words clipped by fatigue. Slightly louder.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 95f0aa3dc1559584ca5b573e9ca541f3, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_10_RescueOperator
     text: Station Seven, we hear you. Give us a landing point.
     direction: 'A DIFFERENT voice: calm professional radio operator (any gender). Clear, measured. The game adds the radio crackle; record it clean.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 77bbd3c0a5167d446b3f9acaeccf565e, type: 3}
     speaker: 1
     volume: 1
   - file: VO_Ch01_11_ImThrough
-    text: 'I''m through. There''s the antenna, up on the hill. That''s where the radio will be.'
+    text: I'm through. There's the antenna, up on the hill. That's where the radio will be.
     direction: 'Survivor: tired, hurt, close-mic''d. Relief after the tunnel, catching breath; resolve on the last sentence.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: bed89274100cc3e4092efef206d72666, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_12_OldCable
-    text: 'An old power cable, half buried. It runs uphill... toward the mast.'
+    text: An old power cable, half buried. It runs uphill... toward the mast.
     direction: 'Survivor: tired, hurt, close-mic''d. Noticing, thinking aloud.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7fc67638b673b4c41988f52935cb00de, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_13_CableNotFar
-    text: 'The cable''s still heading for the antenna. Not far now.'
+    text: The cable's still heading for the antenna. Not far now.
     direction: 'Survivor: tired, hurt, close-mic''d. Out of breath from climbing, encouraging himself.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 239b5ce2b7931bc48b41d25524fb0b5d, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_14_LooseStones
-    text: 'Loose stones. One slip here and I''m back at the bottom. Stay on the firm ground by the cable.'
+    text: Loose stones. One slip here and I'm back at the bottom. Stay on the firm ground by the cable.
     direction: 'Survivor: tired, hurt, close-mic''d. Startled after a slide, then careful.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: ef4325ce40b65344a896f3727246a64c, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_15_AntennaHere
-    text: 'The antenna''s still here. Let''s see if it has power.'
+    text: The antenna's still here. Let's see if it has power.
     direction: 'Survivor: tired, hurt, close-mic''d. Hopeful, a little wary.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7f4ae6078424cd540b1645a0804e4bcb, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_16_MainSupplyDead
-    text: 'Main supply''s dead. The backup can only carry two circuits... the lights will have to go.'
+    text: Main supply's dead. The backup can only carry two circuits... the lights will have to go.
     direction: 'Survivor: tired, hurt, close-mic''d. Reading a card, working it out.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 30f1582a5faf6a244b9547547c99e578, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_17_BreakerTripped
-    text: 'The breaker tripped. Too much load. Something has to go off first.'
+    text: The breaker tripped. Too much load. Something has to go off first.
     direction: 'Survivor: tired, hurt, close-mic''d. Frustrated, then thinking.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 156aae11681fbcb47b0f31c182f8420a, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_18_NoAntennaLink
-    text: 'There. The radio''s warming up... ''No antenna link.'''
+    text: There. The radio's warming up... 'No antenna link.'
     direction: 'Survivor: tired, hurt, close-mic''d. Brief hope, then reading the display flatly.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: ff6f2aaa9a79b2448b83cfa8c65189d3, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_19_LinkUp
-    text: 'Power... and the link''s up.'
+    text: Power... and the link's up.
     direction: 'Survivor: tired, hurt, close-mic''d. Quiet satisfaction.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 3552750c621fc1747960fe4e37966438, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_20_GroundLug
-    text: 'That''s the ground lug. The diagram shows the antenna feed on the triangle.'
+    text: That's the ground lug. The diagram shows the antenna feed on the triangle.
     direction: 'Survivor: tired, hurt, close-mic''d. Wince after a spark; correcting himself.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f8136e0faee34024181cda36078d3520, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_21_NotTheFeed
-    text: 'Nothing. That''s not the antenna feed. The diagram marks it with a triangle.'
+    text: Nothing. That's not the antenna feed. The diagram marks it with a triangle.
     direction: 'Survivor: tired, hurt, close-mic''d. Mild frustration.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 93c31be7e90833e41912e1825cf45c83, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_22_ConnectedNeedsPower
-    text: 'Connected. Now it needs power.'
+    text: Connected. Now it needs power.
     direction: 'Survivor: tired, hurt, close-mic''d. Matter-of-fact.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 5aed09842fa58bf4f9e05f0f7a1db39b, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_23_WhichChannel
-    text: 'Ready. Now which channel would anyone be listening on?'
+    text: Ready. Now which channel would anyone be listening on?
     direction: 'Survivor: tired, hurt, close-mic''d. Thinking aloud.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 0d811b9c3f9a91e47bcf6cfd08452ce1, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_24_RescueWatch
-    text: 'Rescue Watch, channel sixteen. Somebody might be listening.'
+    text: Rescue Watch, channel sixteen. Somebody might be listening.
     direction: 'Survivor: tired, hurt, close-mic''d. Hushed hope.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: d913f77195ac4324aa37f2ea4af9776b, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_25_OnlyStatic
-    text: 'Only static on this channel. I need Rescue Watch.'
+    text: Only static on this channel. I need Rescue Watch.
     direction: 'Survivor: tired, hurt, close-mic''d. Disappointed, brief.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e8ca826262b101d4a87e235323387e0c, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_26_SendingReference
-    text: 'There''s a cove beside the wreck. I''m sending the survey reference now.'
+    text: There's a cove beside the wreck. I'm sending the survey reference now.
     direction: 'Survivor, into the handset: clear and deliberate, trying to stay calm.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 83efe6d7a30700c4fb4fc6aff6a6ecb8, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_27_SayAgain
-    text: 'Say again, Station Seven. That reference puts you in open water.'
+    text: Say again, Station Seven. That reference puts you in open water.
     direction: 'Radio operator (same voice as line 10): calm, patient. Record clean; the game adds the radio sound.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: f5fceb4867b3e7e4889c7df6b55d5ffd, type: 3}
     speaker: 1
     volume: 1
   - file: VO_Ch01_28_Received
-    text: 'Received. Head back to the cove and light the signal beacon. We''ll look for you there.'
+    text: Received. Head back to the cove and light the signal beacon. We'll look for you there.
     direction: 'Radio operator (same voice as line 10): reassuring, clear.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 7ae401a885676fe418844fc9f8c54099, type: 3}
     speaker: 1
     volume: 1
   - file: VO_Ch01_29_DarkSoon
-    text: 'It''ll be dark soon. That storm lantern on the shelf... the driftwood by the wreck will take a flame. Follow the cairns down.'
+    text: It'll be dark soon. That storm lantern on the shelf... the driftwood by the wreck will take a flame. Follow the cairns down.
     direction: 'Survivor: tired, hurt, close-mic''d. Planning aloud, urgency rising.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: b1e6ca49d4939a843bc1482eb1f0ce4e, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_30_DriftwoodPile
-    text: 'Somebody stacked driftwood here. A signal fire nobody ever lit.'
+    text: Somebody stacked driftwood here. A signal fire nobody ever lit.
     direction: 'Survivor: tired, hurt, close-mic''d. Early in the game, curious, half to himself.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: 475a81e537f6f24489e5207d7d874523, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_31_SeeIt
-    text: 'Come on... see it. Please see it.'
+    text: Come on... see it. Please see it.
     direction: 'Survivor: tired, hurt, close-mic''d. Whispered, desperate, watching the sea.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: add89cc40b1ff7c4e999f93b98fc095e, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_32_ALight
-    text: 'A light! Out there... they''re answering!'
+    text: A light! Out there... they're answering!
     direction: 'Survivor: tired, hurt, close-mic''d. Breaking into joy, voice cracking.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: e443ae59934cf7648943bde8c133153d, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_33_CrewOverHere
-    text: 'Over here! Wade out to us, we''ve got you!'
+    text: Over here! Wade out to us, we've got you!
     direction: 'A DIFFERENT voice: rescue crew member shouting from a boat over engine noise. Warm, urgent.'
-    clip: {fileID: 0}
+    clip: {fileID: 8300000, guid: a99a1241e76746145aef25e3bd9b547e, type: 3}
     speaker: 0
     volume: 1
   - file: VO_Ch01_34_CrewSafe
-    text: 'Got you. You''re safe now. Let''s get you home.'
-    direction: 'Rescue crew member (same as 33), close now, gentle and steady.'
-    clip: {fileID: 0}
+    text: Got you. You're safe now. Let's get you home.
+    direction: Rescue crew member (same as 33), close now, gentle and steady.
+    clip: {fileID: 8300000, guid: bc0c65467d3e41a45b7be81b032d86fb, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_35_PryBar
+    text: A pry bar. This will shift a swollen door.
+    direction: ''
+    clip: {fileID: 8300000, guid: b6652eb714cb7a74aa811e4543acaefe, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_36_Deer
+    text: Deer. At least not everything on this island wants me dead.
+    direction: ''
+    clip: {fileID: 8300000, guid: 2339a6d2dc2e5bf4b919ee25dcb1a4c5, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_37_WaterRefreshed
+    text: Cold and clean. That's better.
+    direction: ''
+    clip: {fileID: 8300000, guid: 8ce72799c4fa68b4bb5879432e59f458, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_38_WildBoarAhead
+    text: Wild boar, rooting up ahead. If they spot me... Keep low and keep the rocks between us.
+    direction: ''
+    clip: {fileID: 8300000, guid: 910623bb675bfca4ebc08d3272786982, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_39_WetStoneDoor
+    text: Cold air... it smells of wet stone. That was no cellar door.
+    direction: ''
+    clip: {fileID: 8300000, guid: 373b5babbcd1d7b4c89a54fe2a72b906, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_40_UndergroundRoom
+    text: This isn't a tunnel. It's a room... and somebody lived down here.
+    direction: ''
+    clip: {fileID: 8300000, guid: f2982b9b46de82e42bb682d834159860, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_41_HatchCarvings
+    text: The carvings line up... every one points at the hatch. Something under it just slid back.
+    direction: ''
+    clip: {fileID: 8300000, guid: 47fb3d0f13ef5494ea1cbab65897ee09, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_42_Spillway
+    text: Down the spillway, then. Follow the water's old path.
+    direction: ''
+    clip: {fileID: 8300000, guid: 1bff4f989f1864d439c97de3cc670c1a, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_43_BoarSpotted
+    text: It's seen me! Get away from it... or get up on something high!
+    direction: ''
+    clip: {fileID: 8300000, guid: 76962abaddeb2fa408ef0984e4efac10, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_44_AbandonedCamp
+    text: 'A camp. The fire''s long cold, but nothing''s packed. They left in a hurry.'
+    direction: ''
+    clip: {fileID: 8300000, guid: 7f4f1b4255a4ccc4da757f183d020611, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_45_FuseInstalled
+    text: Fuse is in. Now the panel should hold.
+    direction: ''
+    clip: {fileID: 8300000, guid: 5d7ff2133dd47e14c93bf499301e0f5d, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_46_NoAntennaLink_Diagram
+    text: "There. The radio's warming up... 'No antenna link.' The diagram said the feed is isolated up the mast."
+    direction: ''
+    clip: {fileID: 8300000, guid: e9bb21053ea762f409f916cdf85b4f36, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_47_FeedPowered
+    text: Feed's on. Now the coax at the radio... back down the ladder.
+    direction: ''
+    clip: {fileID: 8300000, guid: 78e163acea26ee440baeb9007d0b5a57, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_48_NeedWater
+    text: 'My mouth''s dry. I need water: a rain barrel, or a coconut.'
+    direction: ''
+    clip: {fileID: 8300000, guid: 6e97f7f7370010d49b5ff6a134d4d695, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_49_SnakeEncounter
+    text: A snake... a big one. Back away. Slowly. Go round it.
+    direction: ''
+    clip: {fileID: 8300000, guid: 6718716c5e446fc48b9cfd946cc88cc3, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_50_ElectricalShock
+    text: Agh! That line's still alive. There must be a way to cut it.
+    direction: ''
+    clip: {fileID: 8300000, guid: 43405246335a7a84aa1fe34d8143c327, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_51_ArcingStopped
+    text: The arcing's stopped. Safe to cross.
+    direction: ''
+    clip: {fileID: 8300000, guid: d08716522940caa40abe908819ac9fd7, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_52_GlowingValve
+    text: The valve's glowing. She took it out to keep something quiet...
+    direction: ''
+    clip: {fileID: 8300000, guid: fffa928bff31c8e49b9628c80dfcaa8f, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_53_GridF7
+    text: Grid F 7. Over.
+    direction: ''
+    clip: {fileID: 8300000, guid: edf580b8c728b15499e9f690be5e4153, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_54_SameCallThreeNights
+    text: 'RESCUE WATCH: "Station Seven... we logged this same call three nights ago. In your voice. Who was that?"'
+    direction: ''
+    clip: {fileID: 8300000, guid: 91b851b4ae7dc68489689ca891dcb6ac, type: 3}
+    speaker: 1
+    volume: 1
+  - file: VO_Ch01_55_BoarPack
+    text: Boar! A whole pack of them... coming straight for me!
+    direction: ''
+    clip: {fileID: 8300000, guid: 20a35704e4d9dfa44a7185fb32f7a240, type: 3}
+    speaker: 0
+    volume: 1
+  - file: VO_Ch01_56_RunToCove
+    text: RUN! Down to the cove... the fire, the boat. Don't stop!
+    direction: ''
+    clip: {fileID: 8300000, guid: b12f1dfa3bd92fd4da1e8bdafe12c476, type: 3}
     speaker: 0
     volume: 1
