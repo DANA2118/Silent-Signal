@@ -1,29 +1,3 @@
-# Third-party models (Sketchfab). Licence per row; almost all are CC BY 4.0.
+# Credits
 
-| File (Art/Models/Props) | Author |
-|---|---|
-| [axe_stylized_psxps1.glb](https://sketchfab.com/3d-models/axe-stylized-psxps1-4d5d9123379d4817b928d0e189154834) | martlab (https://sketchfab.com/martlabstudio) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [driftwood.glb](https://sketchfab.com/3d-models/driftwood-8a332a2923284631a482f14cbfa8f596) | Megaliths (https://sketchfab.com/megalitharchive) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [electrical_breaker_panel_box__lp_model.glb](https://sketchfab.com/3d-models/electrical-breaker-panel-box-lp-model-4b12b4e00fc14f95beb55d7016eaf28d) | Nikoleta.Zhecheva (https://sketchfab.com/Nikoleta.Zhecheva) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [electronic_fuse.glb](https://sketchfab.com/3d-models/electronic-fuse-2c09b1e3e1d6475a99172ebe2f18cd51) | Zillious (https://sketchfab.com/zillious) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [fishingboat.glb](https://sketchfab.com/3d-models/fishingboat-cc4200e4018843f28ddca72adc61e887) | Godot2000 (https://sketchfab.com/Godot2000) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [hellraiser_puzzle.glb](https://sketchfab.com/3d-models/hellraiser-puzzle-40d28acef4194bb1af98556c8223ae02) | Canary Games (https://sketchfab.com/CanaryGames) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [kelapa_ijo_green_coconut.glb](https://sketchfab.com/3d-models/kelapa-ijo-green-coconut-30eeeda617d84e939af46ecac2c63175) | RWA (https://sketchfab.com/rw_ajii) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [lifebuoy.glb](https://sketchfab.com/3d-models/lifebuoy-44fc0edc2da24a90bb4aee75d9182eff) | Phong Sung (https://sketchfab.com/s_pham23) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [low_poly_coconut_game_ready.glb](https://sketchfab.com/3d-models/low-poly-coconut-game-ready-0213a71af3314ac0aaae25030d565d44) | Arthur.Zim (https://sketchfab.com/Arthur.Zim) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [low_poly_coconut_palm_tree_3d_model_free.glb](https://sketchfab.com/3d-models/low-poly-coconut-palm-tree-3d-model-free-ee101e6d2f154002aa72d9ae5cf75054) | iGauravRajput (https://sketchfab.com/iGauravRajput) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [low_poly_palm_tree.glb](https://sketchfab.com/3d-models/low-poly-palm-tree-58f448209beb43659e95ca0e1ad59ac2) | eucalyp555 (https://sketchfab.com/eucalyp555) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [metal_cabinet_low_poly.glb](https://sketchfab.com/3d-models/metal-cabinet-low-poly-1053729ad9d24d71a578622251f76deb) | Berk Gedik (https://sketchfab.com/berkgedik) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [military_tent.glb](https://sketchfab.com/3d-models/military-tent-d0d6d9a9f5ab4939932dd27bbaa5ca7d) | Khata (https://sketchfab.com/Khatagames) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [old_soviet_electrical_junction_box_220v.glb](https://sketchfab.com/3d-models/old-soviet-electrical-junction-box-220v-fe37bff7b3fa45a7960b7defa30b3f3e) | uliana (https://sketchfab.com/uliana-) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [opened_coconut_101.glb](https://sketchfab.com/3d-models/opened-coconut-101-c12f2c2d735b4bf9a00f9af51ddb09d5) | EnviroScan1 (https://sketchfab.com/EnviroScan1) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [riddle_stones_-_mystery_puzzle.glb](https://sketchfab.com/3d-models/riddle-stones-mystery-puzzle-996fc5d6b18842ff98a24f16bef03fac) | Samuel Francis Johnson (Oneironauticus) (https://sketchfab.com/oneironauticus) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [cave_on_an_alien_planet_skybox.glb](https://sketchfab.com/3d-models/cave-on-an-alien-planet-skybox-25aebeb12d8b481190bef3e86c3c2ddf) | Jungle Jim (https://sketchfab.com/jungle_jim) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [rural_area_old_concrete_electric_utility_pole.glb](https://sketchfab.com/3d-models/rural-area-old-concrete-electric-utility-pole-f8b3249e56484746b193389914df9331) | Kuutti Siitonen (https://sketchfab.com/kuuttisiitonen) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [small_wreck_boat.glb](https://sketchfab.com/3d-models/small-wreck-boat-072d9c2e811049528c74a6bf0fe4176c) | Lionel (https://sketchfab.com/Lionel) — CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/) |
-| [stranded_fishing_bost_broken_woodden_boat.glb](https://sketchfab.com/3d-models/stranded-fishing-bost-broken-woodden-boat-adb7c8cc35ae42f5a289a9d9e368f3aa) | Metazeon (https://sketchfab.com/Metazeon) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [telephone_pole.glb](https://sketchfab.com/3d-models/telephone-pole-6ebb62e07e634418a88969fbe741b1ca) | miopass (https://sketchfab.com/miopass) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [the_final_storm_prototype_crowbar.glb](https://sketchfab.com/3d-models/the-final-storm-prototype-crowbar-80708e2b35084109aa5dc93b93a44207) | kraymiler (https://sketchfab.com/kraymiler) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [tropical_coconut_palm_3d_model_free.glb](https://sketchfab.com/3d-models/tropical-coconut-palm-3d-model-free-26135b14b3e74b52893d9319cdfe2dba) | iGauravRajput (https://sketchfab.com/iGauravRajput) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [tysfiord_smashed_boat..glb](https://sketchfab.com/3d-models/tysfiord-smashed-boat-81565158ac364dfda85dd51d04c58d1e) | zhenkoest (https://sketchfab.com/zhenko) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
-| [vintage_first_aid_kit.glb](https://sketchfab.com/3d-models/vintage-first-aid-kit-e325557d18ba4bf091b2ea430f6e5ba1) | TheThorns (https://sketchfab.com/TheDarknesss) — CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) |
+The canonical project credits now live in the repository-root [`Credits.md`](../Credits.md). The acknowledgements formerly listed in this file were consolidated there; maintain the root file as the single source of truth.
