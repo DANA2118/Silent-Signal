@@ -6,8 +6,6 @@ A storm wrecks the survivor’s boat on an unfamiliar island. The abandoned Stat
 
 **Playable now:** The whole story, from the wreck to the rescue. The scripts in `Scripts/Story` build sections 4–7 at runtime.
 
-**Planned:** The climb to the top of the island, power puzzle, communications repair, distress call, and rescue. The tunnel leads out onto island terrain. The communications hub belongs at the summit, in a later section of the story.
-
 ## 1. Shipwreck Beach
 
 The survivor wakes on the sand of the south-east beach, beside his stranded boat at the edge of the shallows. He has no idea where he is or whether anyone knows he is missing. The first objective points him to the **field crate** near the wreck.
@@ -56,15 +54,15 @@ At the summit meadow, the player finds the fenced radio tower (the environment's
 
 Station Seven's three scientists vanished after channel 09 began repeating their messages a day before they sent them. Their abandoned camp sits on the cable route.
 
-- **Camp:** tent, cold fire, Maren's journal and badge, and a locked case with three number wheels.
-- **Code puzzle:** the journal gives the order they left (Ines, Tomas, Maren). Each badge carries one digit: Ines on the loose stones, Tomas near the stone house, Maren at camp. Code **472**.
-- **Main fuse:** inside the case. The hub's levers do nothing until it is fitted under the power panel.
+- **Camp:** tent, cold fire, and Maren's journal with clues about the radio valve and the fallen line.
 - **Radio valve:** in a crate behind a live fallen line below the tower. The line throws the player and costs health until the isolator on the pole is pulled. The radio shows **NO VALVE** until it is seated.
 - **Last word:** after the rescue call, Rescue Watch says they logged the same call, in the survivor's voice, three nights ago.
 
 Built by `Scripts/Story/MissingTeam.cs`.
 
 ## 5. Restore Power to the Hub and Antenna
+
+The maintenance card points to the backup fuse in the old desk in the corner of the hub. Hold **E** on the top drawer handle and drag the mouse down to open it. Press **E** to pick up the fuse, then aim at the **Main Fuse** holder on the wall-mounted electrical board and press **E** to fit it. The fuse stays seated in the holder and enables the backup circuits.
 
 The player reads a power diagram pinned beside the panel. Reading the card, the diagram and the channel log adds each to a **Station Seven** tab in the notebook. The panel has three stamped lever switches: **Work Lights**, **Communications Hub**, and **Antenna**. Work Lights start on. The backup supply can support two circuits at once.
 

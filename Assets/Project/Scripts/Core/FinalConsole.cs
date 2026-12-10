@@ -50,7 +50,7 @@ namespace SilentSignal
             yield return new WaitForSeconds(5.5f);
             AudioManager.PlayVO(null, "RESCUE OPERATOR: Station Seven, we hear you. Your location is confirmed. Rescue is on its way. Stay at the station.");
             yield return new WaitForSeconds(6.5f);
-            ObjectiveManager.Set(ObjectiveId.ContactEstablished);
+            ObjectiveManager.Advance(ObjectiveId.ContactEstablished);
             GameEvents.ContactEstablished();
             yield return new WaitForSeconds(10f);
             GameServices.ResetRun();

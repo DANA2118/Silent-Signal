@@ -27,7 +27,7 @@ namespace SilentSignal
             MarkSolved();
             Inventory.Add(rewardItem);
             if (restoresNetwork) NetworkState.RestoreAll();
-            if (objectiveAfterSolve != ObjectiveId.None) ObjectiveManager.Set(objectiveAfterSolve);
+            if (objectiveAfterSolve != ObjectiveId.None) ObjectiveManager.Advance(objectiveAfterSolve);
             GameEvents.Toast("Solved: " + displayName);
         }
     }

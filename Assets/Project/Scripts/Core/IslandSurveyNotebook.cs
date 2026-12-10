@@ -19,6 +19,7 @@ namespace SilentSignal
         static readonly Color Paper = new Color(0.91f, 0.88f, 0.77f);
         static readonly Color Water = new Color(0.70f, 0.77f, 0.75f);
         readonly Texture2D outline;
+        readonly Texture2D notePaper;
         readonly Vector2 corner;
         readonly float span;
         readonly Vector3 wreck, tower, post, pump, spillway;
@@ -53,6 +54,7 @@ namespace SilentSignal
 
         public IslandSurveyNotebook(IslandLimit coast, Vector3 wreck, Vector3 tower, Vector3 post, Vector3 pump, Vector3 spillway)
         {
+            notePaper = Resources.Load<Texture2D>("NotebookPaper");
             this.wreck = wreck;
             this.tower = tower;
             this.post = post;
@@ -93,6 +95,8 @@ namespace SilentSignal
             GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - 940f * scale) / 2f,
                 (Screen.height - 620f * scale) / 2f), Quaternion.identity, Vector3.one * scale);
             Paint(new Rect(0, 0, 940, 620), Paper);
+            if (notePaper != null)
+                GUI.DrawTexture(new Rect(476, 8, 454, 604), notePaper);
 
             // Every word on the sheet is in the same handwriting (Style stamps HandFont on heading, body, caption,
             // map labels and markers; the buttons get it below) - nothing falls back to the default font.
