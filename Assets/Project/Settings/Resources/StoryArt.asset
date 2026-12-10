@@ -139,6 +139,10 @@ MonoBehaviour:
     prefab: {fileID: -6689036041284674117, guid: b433ad7f5cfb33c46b64de3ab48599f2, type: 3}
   - id: lifebuoy
     prefab: {fileID: -6689036041284674117, guid: e163e679f8076a64483a368784c5ff47, type: 3}
+  - id: station_fuse_desk
+    prefab: {fileID: 3555399789104150210, guid: a8048fcdfc8bcd747b14f5933223669d, type: 3}
+  - id: station_fuse_board
+    prefab: {fileID: -6689036041284674117, guid: 41e15b2f4a6e94249ab397c42283689a, type: 3}
   animals:
   - id: boar
     prefab: {fileID: 8128668236925612103, guid: 608436eb6b1c90247a38c24c14fc3b69, type: 3}
@@ -287,5 +291,6 @@ MonoBehaviour:
   metalPlate: {fileID: 2100000, guid: 285baaaa3eb32e74ca49d5fe3a9545df, type: 2}
   rescueBoat: {fileID: -6689036041284674117, guid: 44e039a3a9584b64984062128712ff98, type: 3}
   fieldCrate: {fileID: 8442216371087501922, guid: e96c7d6fb5990be4f9372bce7b6763ce, type: 3}
+  readingPaper: {fileID: -6689036041284674117, guid: 66631a236dfd07f4cb6c5c5746111191, type: 3}
   wind: {fileID: 8300000, guid: af5b925df90f48344aa1d34b5aabe9a7, type: 3}
   forest: {fileID: 8300000, guid: 6596fc438b21fd04691a6bc79d2b45bf, type: 3}

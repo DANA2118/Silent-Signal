@@ -33,7 +33,7 @@ namespace SilentSignal.Story
         int passes;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { done.Clear(); inkMat = null; inkMatLate = null; }
+        static void ResetStatics() { done.Clear(); inkMat = null; inkMatLate = null; font = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Hook()
@@ -129,7 +129,7 @@ namespace SilentSignal.Story
 
         static void Face(Transform holder, Vector3 centre, Vector3 normal, Vector3 up, float depth, float w, float h, string title, string body)
         {
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null) font = IslandSurveyNotebook.HandFont;
             if (inkMat == null)
             {
                 // The font's own material draws on top of everything; a copy that tests depth sits on the paper like ink.
@@ -185,7 +185,53 @@ namespace SilentSignal.Story
             }
         }
 
-        static void Line(Transform face, string text, Vector3 local, float charSize, int fontSize, FontStyle style, Color colour)
+        internal static void WriteReadingPage(Transform face, float width, float height, string title, string body, Material material)
+        {
+            font = IslandSurveyNotebook.HandFont;
+            const int fontSize = 96;
+            const float headingScale = 1.4f;
+            float marginX = width * 0.12f;
+            float marginY = height * 0.11f;
+            float usableWidth = width - 2f * marginX;
+            float usableHeight = height - 2f * marginY;
+            float lineHeight = height * 0.058f;
+            List<string> heading, lines;
+            float charSize;
+            // Fit both blocks as a unit so a long note stays on the sheet.
+            while (true)
+            {
+                charSize = lineHeight / (fontSize * 0.1f) * 0.82f;
+                heading = Wrap(title ?? "", usableWidth, charSize * headingScale, fontSize, FontStyle.Bold);
+                lines = new List<string>();
+                foreach (string paragraph in (body ?? "").Replace("\r", "").Split('\n'))
+                {
+                    if (string.IsNullOrWhiteSpace(paragraph)) lines.Add("");
+                    else lines.AddRange(Wrap(paragraph, usableWidth, charSize, fontSize, FontStyle.Normal));
+                }
+                float needed = (heading.Count * headingScale + lines.Count + 0.65f) * lineHeight;
+                if (needed <= usableHeight) break;
+                lineHeight *= 0.9f;
+            }
+
+            float x = -width * 0.5f + marginX;
+            float y = height * 0.5f - marginY;
+            Color ink = new Color(0.13f, 0.083f, 0.055f, 0.91f);
+            foreach (string line in heading)
+            {
+                Line(face, line, new Vector3(x, y), charSize * headingScale, fontSize, FontStyle.Bold, ink, material);
+                y -= lineHeight * headingScale;
+            }
+            if (heading.Count != 0) y -= lineHeight * 0.65f;
+            foreach (string line in lines)
+            {
+                if (line.Length != 0)
+                    Line(face, line, new Vector3(x, y), charSize, fontSize, FontStyle.Normal, ink, material);
+                y -= lineHeight;
+            }
+        }
+
+        static void Line(Transform face, string text, Vector3 local, float charSize, int fontSize, FontStyle style, Color colour,
+            Material readingMaterial = null)
         {
             var go = new GameObject("Line");
             go.transform.SetParent(face, false);
@@ -200,9 +246,9 @@ namespace SilentSignal.Story
             tm.color = colour;
             tm.text = text;
             var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = inkMat;
+            r.sharedMaterial = readingMaterial ?? inkMat;
             // A see-through page (wet, in a sleeve) draws after the opaque pass: the ink must come after it.
-            if (pageQueue >= 2500)
+            if (readingMaterial == null && pageQueue >= 2500)
             {
                 if (inkMatLate == null) { inkMatLate = new Material(inkMat) { name = "Paper ink (late)" }; inkMatLate.renderQueue = 3050; }
                 r.sharedMaterial = inkMatLate;

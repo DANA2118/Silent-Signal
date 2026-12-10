@@ -50,6 +50,10 @@ namespace SilentSignal.EditorTools
             if (knife != null) { art.models.Add(new StoryArt.Model { id = "knife", prefab = knife }); count++; }
             var stationRadio = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Shared/Eq_vintage_radio_transceiver.prefab");
             if (stationRadio != null) art.models.Add(new StoryArt.Model { id = "station_radio", prefab = stationRadio });
+            var fuseDesk = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Art/Models/Props/StationFuseDesk.prefab");
+            if (fuseDesk != null) art.models.Add(new StoryArt.Model { id = "station_fuse_desk", prefab = fuseDesk });
+            var fuseBoard = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Scenes/lowpoly_electric_panel_board.glb");
+            if (fuseBoard != null) art.models.Add(new StoryArt.Model { id = "station_fuse_board", prefab = fuseBoard });
 
             // Sketchfab props (CC BY 4.0, see Docs/Credits.md).
             foreach ((string id, string file) in new[]
@@ -98,6 +102,7 @@ namespace SilentSignal.EditorTools
 
             art.rescueBoat = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Art/Models/Props/fishingboat.glb");
             art.fieldCrate = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Environment/Prop_wooden_crate_low_poly_pbr.prefab");
+            art.readingPaper = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Scenes/paper.glb");
             art.wind = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Audio/SFX/Environment/IslandWind.mp3");
             art.forest = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Project/Audio/SFX/Environment/ForestAmbience.mp3");
 

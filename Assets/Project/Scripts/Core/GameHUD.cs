@@ -12,7 +12,10 @@ namespace SilentSignal
 
         string toast = ""; float toastUntil;
         string subtitle = ""; float subtitleUntil;
+        string completedObjective;
+        float completionTime;
         GUIStyle label, centerStyle, big, tiny;
+        GUIStyle completionHeading, completionText;
         Transform mapMarker, exitMarker;
         Transform playerMarker;
 
@@ -22,6 +25,8 @@ namespace SilentSignal
             GameEvents.OnSubtitle += HandleSubtitle;
             GameEvents.OnContactEstablished += HandleContact;
             GameEvents.OnChapterStarted += SetChapterMarkers;
+            GameEvents.OnObjectiveChanged += HandleObjectiveChanged;
+            GameEvents.OnObjectiveCompleted += HandleObjectiveCompleted;
         }
 
         void OnDisable()
@@ -30,11 +35,32 @@ namespace SilentSignal
             GameEvents.OnSubtitle -= HandleSubtitle;
             GameEvents.OnContactEstablished -= HandleContact;
             GameEvents.OnChapterStarted -= SetChapterMarkers;
+            GameEvents.OnObjectiveChanged -= HandleObjectiveChanged;
+            GameEvents.OnObjectiveCompleted -= HandleObjectiveCompleted;
         }
 
         void HandleToast(string t) { toast = t; toastUntil = Time.unscaledTime + 3f; }
         void HandleSubtitle(string t, float s) { subtitle = t; subtitleUntil = Time.unscaledTime + s; }
         void HandleContact() { finished = true; }
+
+        void HandleObjectiveChanged(ObjectiveId id)
+        {
+            if (id == ObjectiveId.None) completionTime = 0f;
+        }
+
+        void HandleObjectiveCompleted(string text)
+        {
+            completedObjective = text;
+            completionTime = 4.5f;
+        }
+
+        static bool HudVisible => Show && (IslandSurvivalEpisode.Active == null || !IslandSurvivalEpisode.Active.NotebookOpen);
+
+        void Update()
+        {
+            if (HudVisible && completionTime > 0f)
+                completionTime -= Time.unscaledDeltaTime;
+        }
 
         void SetChapterMarkers(ChapterId chapter)
         {
@@ -106,6 +132,9 @@ namespace SilentSignal
             big = new GUIStyle(centerStyle) { fontSize = 64, fontStyle = FontStyle.Bold };
             tiny = new GUIStyle(label) { fontSize = 18 };
             tiny.normal.textColor = new Color(1f, 1f, 1f, 0.6f);
+            completionHeading = new GUIStyle(centerStyle) { fontSize = 25, fontStyle = FontStyle.Bold };
+            completionHeading.normal.textColor = new Color(0.86f, 0.95f, 0.71f);
+            completionText = new GUIStyle(centerStyle) { fontSize = 22 };
         }
 
         void Draw(Rect r, string t, GUIStyle st)
@@ -117,9 +146,22 @@ namespace SilentSignal
             GUI.Label(r, t, st);
         }
 
+        void DrawObjectiveCompletion(float width)
+        {
+            if (completionTime <= 0f) return;
+            float panelWidth = Mathf.Min(width - 32f, 660f);
+            var rect = new Rect((width - panelWidth) * 0.5f, 172f, panelWidth, 82f);
+            Color previous = GUI.color;
+            GUI.color = new Color(0.055f, 0.075f, 0.06f, 0.9f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = previous;
+            Draw(new Rect(rect.x, rect.y + 5f, rect.width, 30f), "OBJECTIVE COMPLETE", completionHeading);
+            Draw(new Rect(rect.x + 12f, rect.y + 34f, rect.width - 24f, 42f), completedObjective, completionText);
+        }
+
         void OnGUI()
         {
-            if (!Show || (IslandSurvivalEpisode.Active != null && IslandSurvivalEpisode.Active.NotebookOpen)) return;
+            if (!HudVisible) return;
             EnsureStyles();
             float s = Screen.height / 1080f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
@@ -139,6 +181,7 @@ namespace SilentSignal
                     Draw(new Rect(0, h / 2 - 70, w, 90), "LOCATION CONFIRMED", big);
                     Draw(new Rect(0, h / 2 + 20, w, 90), "RESCUE DISPATCHED", big);
                 }
+                DrawObjectiveCompletion(w);
                 return;
             }
 
@@ -167,6 +210,7 @@ namespace SilentSignal
 
             if (Time.unscaledTime < toastUntil)
                 Draw(new Rect(w / 2 - 450, 120, 900, 40), toast, centerStyle);
+            DrawObjectiveCompletion(w);
 
             if (Time.unscaledTime < subtitleUntil)
                 Draw(new Rect(w / 2 - 600, h - 170, 1200, 100), subtitle, centerStyle);

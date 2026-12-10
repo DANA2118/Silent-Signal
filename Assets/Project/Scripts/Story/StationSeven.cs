@@ -81,7 +81,6 @@ namespace SilentSignal.Story
         Renderer hubLamp, antennaLamp, overloadLamp;
         Material lampOff, lampGreen, lampAmber;
         Light workLight;
-        Renderer workBulb;
         Light mastLight;
         Renderer mastBulb;
         TextMesh display;
@@ -160,7 +159,7 @@ namespace SilentSignal.Story
             if (Stage(ObjectiveId.ClimbToStation) && hubFrame != null &&
                 (StoryKit.Flat(player.position - hubFrame.position)).magnitude < 7f)
             {
-                ObjectiveManager.Set(ObjectiveId.RestoreHubPower);
+                ObjectiveManager.Advance(ObjectiveId.RestoreHubPower);
                 StoryKit.Think("The antenna's still here. Let's see if it has power.");
                 lastThought = Time.time;
             }
@@ -187,7 +186,8 @@ namespace SilentSignal.Story
             switch (ObjectiveManager.Current)
             {
                 case ObjectiveId.ClimbToStation: return (HubDoor, "RIDGE ANTENNA");
-                case ObjectiveId.RestoreHubPower: return (panelPoint, "POWER PANEL");
+                case ObjectiveId.RestoreHubPower:
+                    return MissingTeam.HoldingFuse ? (FuseMount, "MAIN FUSE HOLDER") : (panelPoint, "POWER PANEL");
                 case ObjectiveId.RepairAntennaLink:
                 case ObjectiveId.TuneRescueWatch:
                 case ObjectiveId.CallRescue:
@@ -198,6 +198,7 @@ namespace SilentSignal.Story
 
         Transform panelPoint;
         public Transform PanelPoint => panelPoint;
+        public Transform FuseMount { get; private set; }
 
         // ------------------------------------------------------------------ build
 
@@ -676,6 +677,7 @@ namespace SilentSignal.Story
             Label("OVERLOAD", panel + new Vector3(0.42f, 0.36f, 0.02f), 0.0018f);
             Label("BACKUP SUPPLY  -  MAX 2 CIRCUITS", panel + new Vector3(-0.1f, 0.36f, 0.02f), 0.0018f);
             panelAudio = SynthAudio.Source(panelPoint, null, 0.9f, false, 1f, 15f, false);
+            BuildFuseBoard(bz, steel);
 
             GameObject diagram = StoryKit.Shape(PrimitiveType.Cube, "Power diagram", hubFrame, HubWorld(new Vector3(-0.55f, 1.4f, bz + 0.012f)),
                 hubFrame.rotation * Quaternion.Euler(0f, 0f, 2f), new Vector3(0.42f, 0.3f, 0.004f), paper);
@@ -720,8 +722,7 @@ namespace SilentSignal.Story
             GameObject spade = Prop("rusted_spade_01", new Vector3(-0.6f, 0.55f, HubD / 2f - Wall - 0.12f), new Vector3(-14f, 0f, 0f));
             SitOnFloor(spade);
 
-            // Work light (caged lamp under the purlin) on the work-lights circuit; red emergency markers on their own cells.
-            GameObject cage = Prop("caged_hanging_light", new Vector3(0f, HubH - 0.15f, 0f), new Vector3(0f, 0f, 0f), 0.45f);
+            // Soft ceiling light on the work-lights circuit. The red markers have their own cells.
             var wl = new GameObject("Work light");
             wl.transform.SetParent(hubFrame, false);
             wl.transform.localPosition = new Vector3(0f, HubH - 0.42f, 0f);
@@ -729,10 +730,8 @@ namespace SilentSignal.Story
             workLight.type = LightType.Point;
             workLight.color = new Color(1f, 0.8f, 0.58f);
             workLight.range = 7.5f;
-            workLight.intensity = 3.2f;
+            workLight.intensity = 1.65f;
             workLight.shadows = LightShadows.Soft;
-            workBulb = StoryKit.Shape(PrimitiveType.Sphere, "Bulb", hubFrame, HubWorld(new Vector3(0f, HubH - 0.38f, 0f)), Quaternion.identity,
-                Vector3.one * 0.07f, StoryKit.Emissive(new Color(1f, 0.9f, 0.7f), new Color(6f, 4.6f, 2.8f))).GetComponent<Renderer>();
             foreach (Vector3 m in new[] { new Vector3(-HubW / 2f + Wall + 0.02f, 0.35f, 1.4f), new Vector3(HubW / 2f - Wall - 0.02f, 0.35f, -1.4f) })
             {
                 StoryKit.Shape(PrimitiveType.Cube, "Emergency marker", hubFrame, HubWorld(m), hubFrame.rotation, new Vector3(0.05f, 0.05f, 0.12f),
@@ -777,7 +776,9 @@ namespace SilentSignal.Story
                     t.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
                     var mesh = new Mesh();
                     mesh.vertices = new[] { new Vector3(-0.025f, -0.02f, 0f), new Vector3(0f, 0.025f, 0f), new Vector3(0.025f, -0.02f, 0f) };
-                    mesh.triangles = new[] { 0, 1, 2, 0, 2, 1 };
+                    // The symbol faces the room. Opposite faces sharing these vertices cancel their normals
+                    // and produce a bright bloom artifact in the lit shader.
+                    mesh.triangles = new[] { 0, 2, 1 };
                     mesh.RecalculateNormals();
                     t.AddComponent<MeshFilter>().sharedMesh = mesh;
                     t.AddComponent<MeshRenderer>().sharedMaterial = ink;
@@ -795,6 +796,29 @@ namespace SilentSignal.Story
                             r * Quaternion.Euler(i % 2 == 0 ? 40f : -40f, 0f, 0f), new Vector3(0.003f, 0.006f, 0.017f), ink);
                     break;
             }
+        }
+
+        void BuildFuseBoard(float backWall, Material steel)
+        {
+            var board = new Vector3(1.62f, 1.02f, backWall + 0.05f);
+            GameObject model = StoryKit.Spawn("station_fuse_board", hubFrame, HubWorld(board),
+                hubFrame.rotation * Quaternion.Euler(270f, 0f, 0f), 1.65f);
+            if (model == null)
+                Slab("Fuse board", board + new Vector3(0f, 0.34f, 0f), new Vector3(0.71f, 0.73f, 0.04f), steel, 0.6f, false);
+
+            var basePoint = board + new Vector3(-0.10f, 0.17f, 0.13f);
+            Material bakelite = StoryKit.Colour(new Color(0.09f, 0.08f, 0.065f), 0.2f);
+            Material brass = StoryKit.Colour(new Color(0.66f, 0.48f, 0.22f), 0.75f, 0.6f);
+            Slab("Fuse holder base", basePoint, new Vector3(0.25f, 0.12f, 0.06f), bakelite, 0.4f, false);
+            for (int side = -1; side <= 1; side += 2)
+                Slab("Fuse contact", basePoint + new Vector3(side * 0.06f, 0f, 0.04f),
+                    new Vector3(0.032f, 0.055f, 0.025f), brass, 0.2f, false);
+
+            FuseMount = new GameObject("Main fuse holder").transform;
+            FuseMount.SetParent(hubFrame, false);
+            FuseMount.localPosition = basePoint + new Vector3(0f, 0f, 0.055f);
+            FuseMount.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.24f, 0.17f, 0.13f);
+            Label("MAIN FUSE", basePoint + new Vector3(0f, -0.045f, 0.031f), 0.0018f);
         }
 
         void Label(string text, Vector3 local, float size)
@@ -879,7 +903,8 @@ namespace SilentSignal.Story
         }
 
         const string CardText =
-            "Main supply FAILED in the October storm. Backup supply carries TWO circuits at a time. " +
+            "Main supply FAILED in the October storm. Backup fuse is in the desk drawer. Fit it to the fuse board. " +
+            "Backup supply carries TWO circuits at a time. " +
             "Switch off non-essential load (work lights) before running the hub and antenna. Emergency markers have their own cells.";
         const string DiagramText =
             "Backup bus to: 1 Work lights, 2 Communications hub, 3 Antenna mast.\n" +
@@ -940,7 +965,7 @@ namespace SilentSignal.Story
             {
                 yield return new WaitForSeconds(0.5f);
                 yield return Swing(i, false);
-                StoryKit.Think("Nothing. The main fuse holder is empty. Someone took the fuse out.");
+                StoryKit.Think("The main fuse holder is empty. Check the desk drawer.");
                 leverBusy[i] = false;
                 yield break;
             }
@@ -967,7 +992,7 @@ namespace SilentSignal.Story
             if (Powered && Stage(ObjectiveId.RestoreHubPower))
             {
                 GameEvents.PuzzleSolved("hub_power");
-                ObjectiveManager.Set(LinkUp ? ObjectiveId.TuneRescueWatch : ObjectiveId.RepairAntennaLink);
+                ObjectiveManager.Advance(LinkUp ? ObjectiveId.TuneRescueWatch : ObjectiveId.RepairAntennaLink);
                 yield return new WaitForSeconds(1.2f);
                 StoryKit.Think(LinkUp ? "Power... and the link's up." : !TowerClimb.FeedClosed
                     ? "There. The radio's warming up... 'No antenna link.' The diagram said the feed is isolated up the mast."
@@ -996,7 +1021,6 @@ namespace SilentSignal.Story
         void ApplyLights()
         {
             if (workLight != null) workLight.enabled = WorkLights;
-            if (workBulb != null) workBulb.enabled = WorkLights;
             if (hubLamp != null) hubLamp.sharedMaterial = HubPower ? lampGreen : lampOff;
             if (antennaLamp != null) antennaLamp.sharedMaterial = AntennaPower ? lampGreen : lampOff;
             int load = (WorkLights ? 1 : 0) + (HubPower ? 1 : 0) + (AntennaPower ? 1 : 0);
@@ -1042,7 +1066,7 @@ namespace SilentSignal.Story
                     StoryKit.Think("Plugged in... still no link. The feed's cut off up the mast. I'll have to climb it.");
                     return;
                 }
-                if (Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Set(ObjectiveId.TuneRescueWatch);
+                if (Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Advance(ObjectiveId.TuneRescueWatch);
                 StoryKit.Think(MissingTeam.ValveFitted ? "Ready. Now which channel would anyone be listening on?"
                     : "Linked... but the tubes stay dark. A valve is missing from the set.");
             }
@@ -1074,7 +1098,7 @@ namespace SilentSignal.Story
             SetDisplay();
             if (OnRescueWatch && Stage(ObjectiveId.TuneRescueWatch))
             {
-                ObjectiveManager.Set(ObjectiveId.CallRescue);
+                ObjectiveManager.Advance(ObjectiveId.CallRescue);
                 StoryKit.Think("Rescue Watch, channel sixteen. Somebody might be listening.");
             }
         }
@@ -1101,7 +1125,7 @@ namespace SilentSignal.Story
         {
             SetDisplay();
             if (LinkUp && radioAudio != null) radioAudio.PlayOneShot(SynthAudio.TuneSweep, 0.6f);
-            if (LinkUp && Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Set(ObjectiveId.TuneRescueWatch);
+            if (LinkUp && Stage(ObjectiveId.RepairAntennaLink)) ObjectiveManager.Advance(ObjectiveId.TuneRescueWatch);
         }
 
         public void SetDisplay(string overrideText = null)

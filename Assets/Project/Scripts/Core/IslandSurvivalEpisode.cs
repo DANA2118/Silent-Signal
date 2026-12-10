@@ -299,14 +299,14 @@ namespace SilentSignal
         {
             if (item == ItemId.MapPiece1 && ObjectiveManager.Current == ObjectiveId.FindIslandSurvey)
             {
-                ObjectiveManager.Set(ObjectiveId.FindSurveyClues);
+                ObjectiveManager.Advance(ObjectiveId.FindSurveyClues);
                 SetNotebookOpen(true);
                 return;
             }
             if (ObjectiveManager.Current != ObjectiveId.FindSurveyClues ||
                 (item != ItemId.MapPiece2 && item != ItemId.MapPiece3)) return;
 
-            if (HasAllClues) ObjectiveManager.Set(ObjectiveId.ReviewIslandSurvey);
+            if (HasAllClues) ObjectiveManager.Advance(ObjectiveId.ReviewIslandSurvey);
             notebook.ShowClues();
             SetNotebookOpen(true);
         }
@@ -328,7 +328,7 @@ namespace SilentSignal
                 case SurveyEntrance.Spillway:
                     routeVerified = true;
                     routeFeedback = "Route verified. Find the red doorway at the end of the bridge.";
-                    ObjectiveManager.Set(ObjectiveId.ReachSpillway);
+                    ObjectiveManager.Advance(ObjectiveId.ReachSpillway);
                     break;
             }
         }
@@ -346,7 +346,7 @@ namespace SilentSignal
                 GameEvents.Toast("The tunnel model or its inland landing could not be loaded.");
                 return;
             }
-            ObjectiveManager.Set(ObjectiveId.TraverseTunnel);
+            ObjectiveManager.Advance(ObjectiveId.TraverseTunnel);
         }
 
         static void ColorBlock(Renderer renderer, Color color)
@@ -361,7 +361,8 @@ namespace SilentSignal
         {
             if (tunnel != null && tunnel.Inside && tunnel.CheckExit())
             {
-                ObjectiveManager.Set(tunnel.ReachedInland ? ObjectiveId.TunnelExitReached : ObjectiveId.ReachSpillway);
+                if (tunnel.ReachedInland) ObjectiveManager.Advance(ObjectiveId.TunnelExitReached);
+                else ObjectiveManager.Set(ObjectiveId.ReachSpillway);
             }
             if (notebook != null && Inventory.Has(ItemId.MapPiece1) && Inp.NotebookPressed())
                 SetNotebookOpen(!notebookOpen);

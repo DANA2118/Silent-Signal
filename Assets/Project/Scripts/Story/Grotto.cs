@@ -46,7 +46,7 @@ namespace SilentSignal.Story
         IEnumerator Enter()
         {
             IChapterPlayer player = ChapterPlayerLookup.Find();
-            ObjectiveManager.Set(ObjectiveId.TraverseTunnel);
+            ObjectiveManager.Advance(ObjectiveId.TraverseTunnel);
             Vector3 head = player.RootTransform.position + Vector3.up * 1.4f;
             // The door shifts: a groan, a rumble through the ground, dust shaken out of the frame.
             SynthAudio.At(SynthAudio.LeverClunk, head, 1f, 0.5f, 30f);
