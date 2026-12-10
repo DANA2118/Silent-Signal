@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 namespace SilentSignal
 {
     /// <summary>How a hand is shaped while it holds or touches something.</summary>
-    public enum HandShape { Open, Flat, Grip, Pinch, Cradle }
+    public enum HandShape { Open, Flat, Grip, Pinch, Cradle, Paper }
 
     /// <summary>The survivor's own hands doing the work: whatever he touches, lifts, carries or pulls, his hands go
     /// there (two-bone IK on the body's arms, through ArmRig), shaped to the job, and come back down when he lets go.
@@ -107,6 +107,17 @@ namespace SilentSignal
         /// <summary>Ask for a hand at pos this frame: fingers pointing along fingers, palm facing palm.</summary>
         public void Hold(bool leftHand, Vector3 pos, Vector3 fingers, Vector3 palm, HandShape shape)
             => Request(leftHand, pos, pos, fingers, palm, shape);
+
+        /// <summary>Hold a sheet of paper at point: thumb pad on the front, straight fingers behind it. front is the
+        /// way the written face looks (towards his eyes). Never snapped onto surfaces behind the sheet.</summary>
+        public void HoldPage(bool leftHand, Vector3 point, Vector3 fingers, Vector3 front)
+        {
+            var w = new Want { set = true, raw = point, fingers = fingers.normalized, palm = front.normalized, shape = HandShape.Paper };
+            w.pos = point - w.fingers * 0.08f - w.palm * 0.025f;
+            w.anchored = true;
+            w.anchor = point + w.palm * HandTuning.Get.paperThumbGap;     // where the thumb tip rests
+            if (leftHand) left.want = w; else right.want = w;
+        }
 
         /// <summary>A hand gripping a handle at a point, reaching in from the camera: fingers wrap over it.</summary>
         public void Grab(bool leftHand, Vector3 pos, HandShape shape = HandShape.Grip)
@@ -352,7 +363,7 @@ namespace SilentSignal
             bool anchored = a.last.anchored;
             Vector3 anchor = a.last.anchor;
 
-            Vector3 free = Unclip(arm.upper.position, wrist);
+            Vector3 free = shape == HandShape.Paper ? wrist : Unclip(arm.upper.position, wrist);
             if ((free - wrist).sqrMagnitude > 1e-6f) { wrist = free; anchored = false; } // something in the way
 
             wrist = ClearOfFace(wrist, side);
@@ -370,7 +381,7 @@ namespace SilentSignal
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    wrist += anchor - (shape == HandShape.Pinch ? arm.PinchPoint : arm.PalmPoint);
+                    wrist += anchor - (shape == HandShape.Paper ? arm.Tip(4) : shape == HandShape.Pinch ? arm.PinchPoint : arm.PalmPoint);
                     Solve(arm, wrist, ref pole, side, fingers, palm);
                     arm.Shape(shape, false, !wants, transform, 0f);
                 }
@@ -382,6 +393,7 @@ namespace SilentSignal
                     arm.Shape(shape, false, !wants, transform, 0f);
                 }
             }
+            if (shape == HandShape.Paper) arm.TuckBehind(a.last.raw, palm, 0.018f);
             arm.Blend(w, Mathf.Clamp01(a.weight * 3f));
         }
 

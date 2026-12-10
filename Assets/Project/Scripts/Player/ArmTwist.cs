@@ -10,9 +10,17 @@ namespace SilentSignal
     /// while the forearm stays still. In a real arm the forearm itself rolls (the radius turns over the ulna),
     /// a little at the elbow and more towards the wrist, and the upper arm rolls in the shoulder.
     ///
-    /// At load, each arm gets two helper bones and the skin weights are spread along the arm:
-    ///  - forearm twist: the forearm skin follows the hand's roll, from 0 at the elbow to all of it at the wrist;
+    /// At load, each arm gets a short chain of helper bones per segment (five along the forearm, four along the
+    /// upper arm) and the skin weights are spread along them, so even a half turn of the hand is shared out in
+    /// small steps instead of one big twist (which pinches the skin flat and snaps when the angle passes 180):
+    ///  - forearm twist: the skin rolls progressively from none at the elbow to the whole roll of the forearm
+    ///    bone plus the hand at the wrist. The forearm bone's own roll is cancelled at the elbow end, so turning
+    ///    the arm from the shoulder or elbow never wraps the skin there;
     ///  - upper-arm twist: the skin near the shoulder holds back part of the upper arm's roll.
+    /// The measured angles are unwrapped frame to frame so a real half-turn does not pop, then folded
+    /// back into range. A one-frame sign flip at the ±180 cut (the wrist turning over as he takes or
+    /// puts down a page) used to lock in a full extra turn, and the next object did it again, so the
+    /// right forearm stayed corkscrewed after the hand had gone back to his side.
     /// Every frame (after all animation, IK and the body fix) the helpers read the real bone rotations, so this
     /// works for any animation clip or procedural pose, now and later. The model file is not changed (it only
     /// needs Read/Write enabled in its import settings). Installs itself on the FirstPersonController.</summary>
@@ -37,13 +45,18 @@ namespace SilentSignal
             public Transform child;     // the next bone down the arm (hand / forearm): gives the segment's axis
             public Transform reference; // whose roll is measured: the hand for the forearm, the upper arm itself
             public Transform frame;     // ... relative to: the forearm, or the shoulder
-            public Transform twist;     // the helper bone (child of bone)
+            public Transform[] twists;  // the helper bones (children of bone), from the start of the segment to its end
+            public Transform parent;    // forearm only: the upper arm (the forearm bone's own roll is measured against it)
+            public Quaternion restParent;   // forearm only: the forearm bone's rotation in the upper arm's frame at rest
+            public Vector3 parentAxis;      // forearm only: the forearm axis in the upper arm's frame at rest
+            public float handRoll, boneRoll, upperRoll;   // unwrapped, degrees
             public Vector3 axisLocal;   // the segment axis in bone space
             public Vector3 restAxis;    // the axis in frame space at rest (for measuring the roll)
             public Quaternion rest;     // reference rotation in frame space at rest
             public bool upper;
         }
 
+        const int ForearmHelpers = 5, UpperHelpers = 4;
         readonly List<Segment> segments = new List<Segment>();
         readonly List<Mesh> made = new List<Mesh>();
 
@@ -58,7 +71,7 @@ namespace SilentSignal
                 Transform lower = anim.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
                 Transform hand = anim.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
                 if (upper == null || lower == null || hand == null) continue;
-                segments.Add(new Segment { bone = lower, child = hand, reference = hand, frame = lower });
+                segments.Add(new Segment { bone = lower, child = hand, reference = hand, frame = lower, parent = upper });
                 if (shoulder != null)
                     segments.Add(new Segment { bone = upper, child = lower, reference = upper, frame = shoulder, upper = true });
             }
@@ -86,11 +99,20 @@ namespace SilentSignal
             foreach (Segment s in segments)
             {
                 s.axisLocal = s.child.localPosition.normalized;
-                var go = new GameObject(s.bone.name + " Twist");
-                s.twist = go.transform;
-                s.twist.SetParent(s.bone, false);
+                s.twists = new Transform[s.upper ? UpperHelpers : ForearmHelpers];
+                for (int k = 0; k < s.twists.Length; k++)
+                {
+                    var go = new GameObject(s.bone.name + " Twist " + k);
+                    s.twists[k] = go.transform;
+                    s.twists[k].SetParent(s.bone, false);
+                }
                 s.rest = Quaternion.Inverse(BindRot(s.frame)) * BindRot(s.reference);
                 s.restAxis = s.upper ? s.rest * s.axisLocal : s.axisLocal;
+                if (s.parent != null)
+                {
+                    s.restParent = Quaternion.Inverse(BindRot(s.parent)) * BindRot(s.bone);
+                    s.parentAxis = s.restParent * s.axisLocal;
+                }
             }
 
             foreach (SkinnedMeshRenderer smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -105,7 +127,7 @@ namespace SilentSignal
             if (src == null || !src.isReadable) return;
             var bones = new List<Transform>(smr.bones);
             var binds = new List<Matrix4x4>(src.bindposes);
-            var split = new Dictionary<int, (int twist, Vector3 start, Vector3 end, bool upper)>();
+            var split = new Dictionary<int, (int first, int count, Vector3 start, Vector3 end, bool upper)>();
             foreach (Segment s in segments)
             {
                 int i = bones.IndexOf(s.bone);
@@ -113,9 +135,12 @@ namespace SilentSignal
                 Matrix4x4 boneToMesh = binds[i].inverse;
                 Vector3 start = boneToMesh.MultiplyPoint3x4(Vector3.zero);
                 Vector3 end = boneToMesh.MultiplyPoint3x4(s.child.localPosition);
-                split[i] = (bones.Count, start, end, s.upper);
-                bones.Add(s.twist);
-                binds.Add(binds[i]); // the helper sits on its bone at rest
+                split[i] = (bones.Count, s.twists.Length, start, end, s.upper);
+                foreach (Transform helper in s.twists)
+                {
+                    bones.Add(helper);
+                    binds.Add(binds[i]); // each helper sits on its bone at rest
+                }
             }
             if (split.Count == 0) return;
 
@@ -138,17 +163,17 @@ namespace SilentSignal
                     {
                         Vector3 seg = sp.end - sp.start;
                         float t = Vector3.Dot(verts[v] - sp.start, seg) / Mathf.Max(1e-8f, seg.sqrMagnitude);
-                        // Forearm: none of the roll at the elbow, all of it at the wrist.
-                        // Upper arm: the skin near the shoulder takes the counter-roll.
-                        float f = sp.upper ? 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.8f, t))
-                                           : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.92f, t));
-                        if (f > 0.001f)
-                        {
-                            changed = true;
-                            tmp.Add(new BoneWeight1 { boneIndex = sp.twist, weight = w.weight * f });
-                            if (f < 0.999f) tmp.Add(new BoneWeight1 { boneIndex = w.boneIndex, weight = w.weight * (1f - f) });
-                            continue;
-                        }
+                        // Position along the helper chain. Forearm: none of the roll at the elbow, all of it at the
+                        // wrist. Upper arm: the skin near the shoulder takes the counter-roll.
+                        float along = sp.upper ? Mathf.InverseLerp(0f, 0.8f, t)
+                                               : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.92f, t));
+                        float pos = Mathf.Clamp01(along) * (sp.count - 1);
+                        int link = Mathf.Min(sp.count - 2, (int)pos);
+                        float fr = pos - link;
+                        changed = true;
+                        tmp.Add(new BoneWeight1 { boneIndex = sp.first + link, weight = w.weight * (1f - fr) });
+                        if (fr > 0.001f) tmp.Add(new BoneWeight1 { boneIndex = sp.first + link + 1, weight = w.weight * fr });
+                        continue;
                     }
                     tmp.Add(w);
                 }
@@ -179,14 +204,54 @@ namespace SilentSignal
         {
             foreach (Segment s in segments)
             {
-                if (s.twist == null) continue;
+                if (s.twists == null) continue;
+                int last = s.twists.Length - 1;
                 Quaternion now = Quaternion.Inverse(s.frame.rotation) * s.reference.rotation;
                 Quaternion delta = now * Quaternion.Inverse(s.rest);
-                // Only the roll about the arm counts (bending is the bones' own job).
-                float angle = Twist(s.upper ? Quaternion.Inverse(s.rest) * delta * s.rest : delta, s.axisLocal);
-                float share = s.upper ? -shoulderHold : forearmShare;
-                s.twist.localRotation = Quaternion.AngleAxis(angle * share, s.axisLocal);
+                if (s.upper)
+                {
+                    // Only the roll about the arm counts (bending is the bones' own job).
+                    float u = Twist(Quaternion.Inverse(s.rest) * delta * s.rest, s.axisLocal);
+                    s.upperRoll = AdvanceRoll(s.upperRoll, u);
+                    for (int k = 0; k <= last; k++)
+                    {
+                        float f = Mathf.SmoothStep(0f, 1f, k / (float)last);    // 0 at the shoulder, 1 at the elbow
+                        s.twists[k].localRotation = Quaternion.AngleAxis(-shoulderHold * s.upperRoll * (1f - f), s.axisLocal);
+                    }
+                    continue;
+                }
+                // Forearm: the hand's roll against the forearm bone (wrist) and the forearm bone's own roll against
+                // the upper arm. The skin should roll from 0 at the elbow to both of them at the wrist.
+                float h = Twist(delta, s.axisLocal);
+                s.handRoll = AdvanceRoll(s.handRoll, h);
+                float l = 0f;
+                if (s.parent != null)
+                {
+                    Quaternion nowBone = Quaternion.Inverse(s.parent.rotation) * s.bone.rotation;
+                    l = Twist(nowBone * Quaternion.Inverse(s.restParent), s.parentAxis);
+                    s.boneRoll = AdvanceRoll(s.boneRoll, l);
+                }
+                float total = s.boneRoll + s.handRoll * forearmShare;
+                for (int k = 0; k <= last; k++)
+                {
+                    // Helpers hang off the forearm bone, so take its own roll back off.
+                    float angle = total * (k / (float)last) - s.boneRoll;
+                    s.twists[k].localRotation = Quaternion.AngleAxis(angle, s.axisLocal);
+                }
             }
+        }
+
+        /// <summary>Continues <paramref name="previous"/> toward this frame's wrapped twist, then drops
+        /// extra full turns. A forearm or shoulder holds at most about half a turn; past that the
+        /// ±180 measurement flipped and the short way back is the real pose. Leaving the extra turn
+        /// in winds the skin (ends look normal, the middle of the arm is flipped) and the next
+        /// object adds another turn.</summary>
+        static float AdvanceRoll(float previous, float measured)
+        {
+            float next = previous + Mathf.DeltaAngle(previous, measured);
+            const float Limit = 200f;
+            if (next > Limit || next < -Limit) next = measured;
+            return next;
         }
 
         /// <summary>Signed angle of q's rotation about axis (swing-twist decomposition).</summary>

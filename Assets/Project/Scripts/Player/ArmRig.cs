@@ -188,6 +188,24 @@ namespace SilentSignal
             hand.rotation = want * Quaternion.Inverse(have) * hand.rotation;
         }
 
+        /// <summary>Call right after Orient: carry part of a turn of the hand about the forearm in the arm itself instead
+        /// of all of it in the wrist. degrees is the roll Orient just made (+ = the way it turned the palm about the
+        /// fingers). The upper arm rolls in the shoulder and the forearm bone rolls about its own axis, while the
+        /// elbow, the wrist and the hand keep exactly their world pose, so the hand looks the same but its wrist is no
+        /// longer twisted through half a turn (a real wrist turns far less than that; the forearm does the rest).</summary>
+        public void ShareRoll(float degrees, float forearmShare = 0.45f, float upperShare = 0.25f)
+        {
+            if (!Valid || Mathf.Abs(degrees) < 0.01f) return;
+            Quaternion lowerRot = lower.rotation, handRot = hand.rotation;
+            Vector3 upperAxis = (lower.position - upper.position).normalized;
+            upper.rotation = Quaternion.AngleAxis(degrees * upperShare, upperAxis) * upper.rotation;
+            lower.rotation = lowerRot;      // the elbow and forearm keep their pose; only the upper arm turned
+            hand.rotation = handRot;
+            Vector3 forearmAxis = (hand.position - lower.position).normalized;
+            lower.rotation = Quaternion.AngleAxis(degrees * forearmShare, forearmAxis) * lower.rotation;
+            hand.rotation = handRot;        // the wrist is on the axis, so the hand stays where it was
+        }
+
         /// <summary>Curl the four fingers towards the palm (degrees per joint; spread opens them sideways)
         /// and the thumb a little.</summary>
         public void Curl(float proximal, float middle, float distal, float spread = 0f, float thumbCurl = 15f,
@@ -292,6 +310,8 @@ namespace SilentSignal
                 // item ("Taking Item.fbx") 39-63/47-51 with the fingertips left straight. The relaxed hand 12/13/5.
                 case HandShape.Grip: p = 44f; m = 54f; d = 40f; spread = 1f; th = 36f; oppose = 25f; break;
                 case HandShape.Pinch: p = 40f; m = 46f; d = 10f; spread = 2f; th = 30f; oppose = 35f; break;
+                // A sheet of paper: fingers nearly straight behind it, thumb brought round onto the front.
+                case HandShape.Paper: p = HandTuning.Get.paperFingerCurl; m = p + 1f; d = p; spread = 0f; th = 10f; oppose = HandTuning.Get.paperThumbAcross; contact = false; break;
                 case HandShape.Cradle: p = 34f; m = 40f; d = 38f; spread = 3f; th = 22f; oppose = 10f; break;
                 default: p = 12f; m = 13f; d = 5f; spread = 3f; th = 15f; oppose = 0f; contact = false; break;
             }
@@ -302,6 +322,24 @@ namespace SilentSignal
             for (int i = 0; i < 5; i++) curled[i] = Mathf.MoveTowards(curled[i], goal[i], step);
             Curl(p, m, d, spread, th, curled, oppose);
             if (shape == HandShape.Flat) FlattenThumb();
+        }
+
+        /// <summary>Holding a sheet: swing back any of the four fingers that would come through it. front is the
+        /// sheet's written side; each fingertip ends at least 'behind' metres on the other side of point.</summary>
+        public void TuckBehind(Vector3 point, Vector3 front, float behind)
+        {
+            for (int f = 0; f < 4; f++)
+            {
+                Transform root = fingers[f][0];
+                if (root == null) continue;
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    Vector3 tip = Tip(f);
+                    float over = Vector3.Dot(tip - point, front) + behind;
+                    if (over <= 0f) break;
+                    root.rotation = Quaternion.FromToRotation(tip - root.position, tip - front * over - root.position) * root.rotation;
+                }
+            }
         }
 
         /// <summary>A palm pressed to something: the thumb lies beside it, not poking through.</summary>

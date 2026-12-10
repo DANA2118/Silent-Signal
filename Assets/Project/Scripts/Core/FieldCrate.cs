@@ -3,28 +3,31 @@ using UnityEngine;
 
 namespace SilentSignal
 {
-    /// <summary>The field crate beside the wreck, prised open by hand (Docs/HandSpecs.md row 1): both hands hook
-    /// under the lid's near edge, three tugs with the weight going back, the lid gives on the third, then the right
-    /// hand reaches into the gap and draws the papers out to his chest. The lid is cut off the crate model at runtime
-    /// and carries the GripL / GripR empties.</summary>
+    /// <summary>The field crate beside the wreck, opened by hand (Docs/HandSpecs.md row 1): both hands hook under the
+    /// lid's near edge, three tugs, the lid comes free, they lift it off to the left and let it drop against the side.
+    /// He looks in, takes the note, reads it, and keeps it. The lid is cut off the crate model at runtime.</summary>
     public class FieldCrate : Pickup
     {
         const float LidFrom = 0.885f;      // share of the model's height where the lid's frame starts
         const float Overhang = 1.06f;      // the lid sits a touch proud of the box: the lip the fingers hook under
-        const float GripHalf = 0.19f;      // shoulder width
+        static float GripHalf => HandTuning.Get.crateGripHalfWidth;
         const float LidLift = 0.08f;
-        const float TugsEnd = 0.42f, ReachEnd = 0.62f, DrawEnd = 0.72f;
+        const float TugsEnd = 0.45f, CarryEnd = 0.68f, DropEnd = 0.86f;
 
-        Transform hinge, lid, gripL, gripR, papers, paperGrip;
+        Transform lid, gripL, gripR, papers, sheet;
         Vector3 centre, near;              // lid underside centre; out of the face he is working at
         float half;                        // half the crate's width
-        bool built;
+        float floor;                       // ground under the crate
+        bool built, opened, noteRead;
 
         void Awake()
         {
             working = Animate;
-            collected = () => { if (papers != null) papers.gameObject.SetActive(false); };
         }
+
+        public override string Prompt => opened ? "" : base.Prompt;
+        // Wait for the hands only to take hold: later they let go of the lid and the work carries on.
+        public override bool Engaged => Progress > 0.05f || BothReached;
 
         void Build()
         {
@@ -60,24 +63,28 @@ namespace SilentSignal
             half = b.size.x / (Mathf.Abs(Mathf.Cos(yaw)) + Mathf.Abs(Mathf.Sin(yaw))) * 0.5f;
             centre = new Vector3(b.center.x, seam, b.center.z);
 
+            floor = b.min.y;
             Transform root = transform.parent;
-            hinge = Child("Field crate lid hinge", root, centre, Quaternion.identity);
-            lid = Child("Field crate lid", hinge, centre, Quaternion.identity);
+            lid = Child("Field crate lid", root, centre, Quaternion.identity);
             Transform mesh = Child("Lid mesh", lid, source.transform.position, source.transform.rotation);
             mesh.localScale = source.transform.lossyScale;
             mesh.gameObject.AddComponent<MeshFilter>().sharedMesh = lidMesh;
             mesh.gameObject.AddComponent<MeshRenderer>().sharedMaterials = renderer.sharedMaterials;
             lid.localScale = new Vector3(Overhang, 1f, Overhang);
             // Grips are not under the scaled lid: a squashed parent would skew them.
-            gripL = Grip("GripL", hinge, HandGrip.Pose.Grip);
-            gripR = Grip("GripR", hinge, HandGrip.Pose.Grip);
+            gripL = Grip("GripL", root, HandGrip.Pose.Grip);
+            gripR = Grip("GripR", root, HandGrip.Pose.Grip);
 
-            // What is inside: packing under the lid, and the papers on top of it.
-            Block("Crate packing", root, centre + Vector3.down * 0.07f, transform.rotation,
-                new Vector3(half * 1.8f, 0.02f, half * 1.8f), new Color(0.16f, 0.12f, 0.08f));
+            // What is inside: packing, a liner (the model has no inner faces), and the note on top.
+            var dark = new Color(0.16f, 0.12f, 0.08f);
+            Block("Crate packing", root, centre + Vector3.down * 0.09f, transform.rotation,
+                new Vector3(half * 1.86f, 0.02f, half * 1.86f), dark);
+            foreach (Vector3 side in new[] { transform.forward, -transform.forward, transform.right, -transform.right })
+                Block("Crate liner", root, centre + side * (half * 0.93f) + Vector3.down * 0.048f, Quaternion.LookRotation(side),
+                    new Vector3(half * 1.86f, 0.09f, 0.01f), dark);
             papers = Child("Crate papers", root, centre, Quaternion.identity);
-            Block("Sheets", papers, centre, Quaternion.identity, new Vector3(0.2f, 0.006f, 0.15f), new Color(0.82f, 0.77f, 0.63f));
-            paperGrip = Grip("GripR", papers, HandGrip.Pose.Pinch);
+            sheet = Block("Sheets", papers, centre, Quaternion.identity, new Vector3(0.21f, 0.006f, 0.29f), new Color(0.82f, 0.77f, 0.63f));
+            papers.gameObject.SetActive(false);   // hidden until the lid is off: the ink would show through it
         }
 
         static Transform Child(string name, Transform parent, Vector3 at, Quaternion rotation)
@@ -95,7 +102,7 @@ namespace SilentSignal
             return t;
         }
 
-        static void Block(string name, Transform parent, Vector3 at, Quaternion rotation, Vector3 size, Color colour)
+        static Transform Block(string name, Transform parent, Vector3 at, Quaternion rotation, Vector3 size, Color colour)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -106,78 +113,102 @@ namespace SilentSignal
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", colour);
             go.GetComponent<Renderer>().SetPropertyBlock(block);
+            return go.transform;
         }
 
-        /// <summary>Work from whichever of the four faces he is standing at: grips on that edge, hinge opposite.</summary>
+        /// <summary>Work from whichever of the four faces he is standing at.</summary>
         void FaceHim()
         {
             Vector3 to = Vector3.ProjectOnPlane(Hands.Root.position - centre, Vector3.up);
             Vector3 best = transform.forward;
             foreach (Vector3 side in new[] { -transform.forward, transform.right, -transform.right })
                 if (Vector3.Dot(side, to) > Vector3.Dot(best, to)) best = side;
-            if (Vector3.Dot(best, near) > 0.99f) return;
             near = best;
-
-            hinge.rotation = Quaternion.identity;
-            hinge.position = centre - near * half;
-            lid.position = centre;
-
-            Vector3 right = Vector3.Cross(Vector3.up, -near);
-            Vector3 edge = centre + near * (half * Overhang) + Vector3.down * 0.008f;
-            // Fingers into the lip, palm up under it, thumb over the front.
-            Quaternion pose = Quaternion.LookRotation((-near + Vector3.up * 0.2f).normalized, Vector3.down);
-            gripL.SetPositionAndRotation(edge - right * GripHalf, pose);
-            gripR.SetPositionAndRotation(edge + right * GripHalf, pose);
-
-            papers.SetPositionAndRotation(PapersRest, Quaternion.LookRotation(-near));
-            paperGrip.SetPositionAndRotation(PapersRest + near * 0.07f,
-                Quaternion.LookRotation((-near + Vector3.down * 0.3f).normalized, Vector3.up + right * 0.5f));
+            // The note's bottom edge is toward him.
+            papers.SetPositionAndRotation(centre + near * (half - 0.22f) + Vector3.down * 0.074f, Quaternion.LookRotation(near));
         }
 
-        Vector3 PapersRest => centre + near * (half - 0.09f) + Vector3.Cross(Vector3.up, -near) * 0.07f + Vector3.up * 0.012f;
+        Vector3 Right => Vector3.Cross(Vector3.up, -near);
 
         static float Ease(float from, float to, float t) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, t));
 
         /// <summary>0..1 through one of the three tugs, as a pull and let off.</summary>
         static float Tug(float t) => t >= TugsEnd ? 0f : Mathf.Sin(Mathf.PI * Mathf.Repeat(t / (TugsEnd / 3f), 1f));
 
-        /// <summary>The lid and papers as they stand at this much of the work (also run backwards if he lets go).</summary>
+        /// <summary>The lid at this much of the work (also run backwards if he lets go).</summary>
         void Animate(float t)
         {
-            if (!built || hinge == null) return;
+            if (!built || near == Vector3.zero) return;
             float third = TugsEnd * 2f / 3f;
             float lift = t < third ? Tug(t) * 0.006f : Ease(third + 0.03f, TugsEnd - 0.02f, t) * LidLift;
             float angle = Mathf.Asin(Mathf.Clamp01(lift / (half * 2f))) * Mathf.Rad2Deg;
-            hinge.rotation = Quaternion.AngleAxis(angle, Vector3.Cross(near, Vector3.up));
+            Vector3 hingeAt = centre - near * half;
+            Quaternion rotation = Quaternion.AngleAxis(angle, Vector3.Cross(near, Vector3.up));
+            Vector3 position = hingeAt + rotation * (centre - hingeAt);
 
-            if (Hands == null || t <= ReachEnd) { papers.position = PapersRest; return; }
-            Vector3 drawn = PapersRest + near * 0.14f + Vector3.up * 0.015f;
-            Vector3 chest = Hands.Shoulder(false) - near * 0.3f - Vector3.Cross(Vector3.up, -near) * 0.12f + Vector3.down * 0.14f;
-            papers.position = t < DrawEnd
-                ? Vector3.Lerp(PapersRest, drawn, Ease(ReachEnd, DrawEnd, t))
-                : Vector3.Lerp(drawn, chest, Ease(DrawEnd, 0.96f, t));
-            Quaternion flat = Quaternion.LookRotation(-near);
-            Quaternion toEyes = Quaternion.AngleAxis(-40f, Vector3.Cross(Vector3.up, -near)) * flat;
-            papers.rotation = Quaternion.Slerp(flat, toEyes, Ease(DrawEnd, 0.96f, t));
+            // Both hands lift it clear and swing it to the left.
+            float c = Ease(TugsEnd, CarryEnd, t);
+            position += -Right * (HandTuning.Get.crateSwingLeft * c) + Vector3.up * (HandTuning.Get.crateLiftUp * c);
+            rotation = Quaternion.AngleAxis(18f * c, -near) * rotation;
+
+            // Let go: it ends up standing on the ground, leaning against the left side.
+            float d = Ease(CarryEnd, DropEnd, t);
+            Vector3 lean = -Right * Mathf.Cos(15f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(15f * Mathf.Deg2Rad);
+            Vector3 rest = new Vector3(centre.x, floor + half * 0.97f, centre.z) - Right * (half * 1.27f + 0.04f);
+            position = Vector3.Lerp(position, rest, d) - Right * (Mathf.Sin(Mathf.PI * d) * 0.12f);
+            rotation = Quaternion.Slerp(rotation, Quaternion.FromToRotation(Vector3.up, lean), d);
+            lid.SetPositionAndRotation(position, rotation);
+
+            // Grips ride on the lid's near edge: fingers into the lip, palm up under it.
+            Vector3 edge = near * (half * Overhang) + Vector3.down * 0.008f;
+            Quaternion pose = Quaternion.LookRotation((-near + Vector3.up * 0.2f).normalized, Vector3.down);
+            gripL.SetPositionAndRotation(position + rotation * (edge - Right * GripHalf), rotation * pose);
+            gripR.SetPositionAndRotation(position + rotation * (edge + Right * GripHalf), rotation * pose);
+
+            papers.gameObject.SetActive(!noteRead && t > TugsEnd - 0.05f);
         }
 
         protected override void HoldHands()
         {
             Build();
-            if (!built || hinge == null) { base.HoldHands(); return; }
+            if (!built) { base.HoldHands(); return; }
             if (Hands == null || Hands.View == null) return;
             float t = Mathf.Max(0f, Progress);
             if (t <= 0.001f) FaceHim();
             Animate(t);
 
-            Hold(true, gripL);
-            if (t < TugsEnd) { Hold(false, gripR); Hands.LeanInto(-7f * Tug(t)); return; }
-            // Right hand off the lid, round to the front of the gap, and in.
-            float k = Ease(TugsEnd, ReachEnd, t);
-            if (k >= 1f) { Hold(false, paperGrip); return; }
-            Vector3 at = Vector3.Lerp(gripR.position, paperGrip.position, k) + near * (Mathf.Sin(Mathf.PI * k) * 0.07f);
-            Hands.Hold(false, at, Vector3.Slerp(gripR.forward, paperGrip.forward, k),
-                Vector3.Slerp(-gripR.up, -paperGrip.up, k), k < 0.5f ? HandShape.Open : HandShape.Pinch);
+            if (t < CarryEnd)
+            {
+                Hold(true, gripL);
+                Hold(false, gripR);
+                if (t < TugsEnd) Hands.LeanInto(-7f * Tug(t));
+                return;
+            }
+            // Lid let go: his eyes go down to the note in the crate.
+            if (ChapterPlayerLookup.Find() is FirstPersonController look && Hands.View != null)
+            {
+                Vector3 to = sheet.position - Hands.View.position;
+                float down = -Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+                look.SetPitch(Mathf.MoveTowards(look.Pitch, down, 60f * Time.deltaTime));
+            }
+        }
+
+        /// <summary>The lid is off: he takes the note and reads it. Putting it away is what collects it.</summary>
+        protected override void Collect()
+        {
+            if (!built || noteRead) { base.Collect(); return; }
+            opened = true;
+            Animate(1f);
+            Readable note = sheet.GetComponent<Readable>();
+            if (note == null) note = sheet.gameObject.AddComponent<Readable>();
+            note.title = "STATION SEVEN";
+            note.body = "Station Seven was our only link to the mainland. The radio and antenna are at the top of the island. " +
+                "I marked three ways in. Check the other survey records before you choose a door.\n" +
+                "Ridge Door / Pump Door / Spillway (bridge, red frame).\n- M. Hale";
+            note.closeVerb = "Keep it";
+            note.keep = true;
+            note.onClosed = () => { noteRead = true; base.Collect(); };
+            note.Begin();
         }
 
         static void Hold(bool leftHand, Transform grip) =>
