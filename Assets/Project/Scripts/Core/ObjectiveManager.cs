@@ -42,6 +42,8 @@ namespace SilentSignal
                 if (Story.Grotto.InVault) return "Find a way out of the vault";
                 if (Story.Wildlife.ObjectiveOverride != null) return Story.Wildlife.ObjectiveOverride;
                 if (Story.TowerClimb.ObjectiveOverride != null) return Story.TowerClimb.ObjectiveOverride;
+                if (Current == ObjectiveId.RestoreHubPower && !Story.MissingTeam.FuseFitted)
+                    return Story.MissingTeam.HoldingFuse ? "Fit the fuse in the electrical panel" : "Find the fuse in the station desk drawer";
                 if (Current == ObjectiveId.FindMapPiece && Inventory.Has(ItemId.MapPiece1))
                     return "Leave the field camp with the first map section";
                 return Texts.TryGetValue(Current, out string text) ? text : "";

@@ -1,28 +1,23 @@
-using System.Collections;
 using System.Collections.Generic;
-using SilentSignal.World;
 using UnityEngine;
 
 namespace SilentSignal.Story
 {
-    /// <summary>The Station Seven team that vanished: their abandoned camp, a locked case opened with a code pieced
-    /// together from their three field badges, the two parts missing from the station (main fuse, radio valve), and
-    /// the live fallen line guarding the valve. Built at runtime beside the climb route.</summary>
+    /// <summary>The abandoned survey camp, the station fuse, and the fallen line guarding the radio valve.</summary>
     public class MissingTeam : MonoBehaviour
     {
         public static MissingTeam Active { get; private set; }
         public static bool FuseFitted => Active == null || !Active.built || Active.fuseFitted;
         public static bool ValveFitted => Active == null || !Active.built || Active.valveFitted;
+        public static bool HoldingFuse => Active != null && Active.mainFuse != null && Carryable.Held == Active.mainFuse;
 
-        static readonly int[] Code = { 4, 7, 2 };   // Ines, Tomas, Maren: the order they left
-        static readonly Vector2 CampAnchor = new Vector2(10f, -14f), InesAnchor = new Vector2(43f, -27f),
-            TomasAnchor = new Vector2(63f, -61f), LineAnchor = new Vector2(-34f, 10f);
+        static readonly Vector2 CampAnchor = new Vector2(10f, -14f), LineAnchor = new Vector2(-34f, 10f);
 
         Transform content, player;
-        bool built, fuseFitted, valveFitted, locked = true, lineLive = true, foundCamp;
-        readonly int[] wheels = new int[3];
+        bool built, fuseFitted, valveFitted, lineLive = true, foundCamp;
+        Carryable mainFuse;
         Vector3 camp, line, lineA, lineB;
-        Transform door, breakerHandle;
+        Transform breakerHandle;
         Light sparkLight;
         float nextSpark, nextHurt, calledAt = -1f;
         Material rust, steel, wood;
@@ -59,8 +54,13 @@ namespace SilentSignal.Story
             at = default; label = null;
             ObjectiveId now = ObjectiveManager.Current;
             if (!built) return false;
-            if (!fuseFitted && now == ObjectiveId.RestoreHubPower && foundCamp == false) { at = camp; label = "SOMEONE'S CAMP"; return true; }
-            if (!valveFitted && now == ObjectiveId.TuneRescueWatch && !locked) { at = line; label = "FALLEN LINE"; return true; }
+            if (!fuseFitted && !HoldingFuse && now == ObjectiveId.RestoreHubPower && mainFuse != null)
+            {
+                at = mainFuse.transform.position;
+                label = "MAIN FUSE";
+                return true;
+            }
+            if (!valveFitted && now == ObjectiveId.TuneRescueWatch) { at = line; label = "FALLEN LINE"; return true; }
             return false;
         }
 
@@ -74,9 +74,9 @@ namespace SilentSignal.Story
             steel = StoryKit.Art.metalPlate != null ? StoryKit.Art.metalPlate : StoryKit.Colour(new Color(0.35f, 0.37f, 0.36f), 0.35f, 0.7f);
             wood = StoryKit.Art.oldPlanks != null ? StoryKit.Art.oldPlanks : StoryKit.Colour(new Color(0.3f, 0.22f, 0.14f));
             BuildCamp(Flat(CampAnchor));
-            BuildBadges(Flat(InesAnchor), Flat(TomasAnchor));
             BuildLine(Flat(LineAnchor));
-            BuildSockets(station);
+            BuildFusePuzzle(station);
+            BuildValveSocket(station);
         }
 
         /// <summary>The flattest clear spot near an anchor on the island.</summary>
@@ -131,20 +131,17 @@ namespace SilentSignal.Story
             if (stump != null && StoryKit.Bounds(stump, out Bounds sb))
                 StoryKit.Model("axe", content, new Vector3(sb.center.x, sb.max.y - 0.06f, sb.center.z), 40f, 0.6f);
 
-            // Maren's journal and badge on a crate by the fire.
+            // Maren's journal on a crate by the fire.
             GameObject table = Prop("old_military_crate", at + new Vector3(0.2f, 0f, 1.7f), 15f);
             float top = table != null && StoryKit.Bounds(table, out Bounds tb) ? tb.max.y : at.y + 0.5f;
             Vector3 on = new Vector3(at.x + 0.2f, top + 0.006f, at.z + 1.7f);
             Page("Maren's journal", on + Vector3.left * 0.12f, new Vector2(0.2f, 0.28f),
                 "Oct 11. Channel 09 is repeating us. Tonight it sent Tomas's weather report a full day BEFORE he wrote it.\n" +
                 "Oct 13. It read our names. Then it asked who was listening.\n" +
-                "I took the radio's valve out so it cannot answer again, and locked the main fuse in the case.\n" +
+                "I took the radio's valve out so it cannot answer again. Cut the power at the pole before going near the fallen line.\n" +
                 "Ines went first, down to the loose stones. Tomas next, back to the stone house. I go last.\n" +
-                "The case opens in the order we left. Our numbers are on our badges.", "Oh no. They pulled the radio apart themselves.");
+                "I'll leave the backup fuse in the station desk.", "Oh no. They pulled the radio apart themselves.");
             Part("Knife", on + Vector3.up * 0.02f + Vector3.back * 0.25f, Quaternion.Euler(0f, 70f, 0f), () => true, "the knife");
-            Page("Maren's badge", on + Vector3.right * 0.16f, new Vector2(0.09f, 0.13f),
-                "STATION SEVEN  -  M. SILVA, radio officer\nLocker number scratched on the back:  " + Code[2], null);
-            BuildCase(at + new Vector3(-0.2f, 0f, -1.6f));
 
             var glow = new GameObject("Camp lantern light").AddComponent<Light>();
             glow.transform.SetParent(content, false);
@@ -247,98 +244,8 @@ namespace SilentSignal.Story
             };
         }
 
-        void BuildBadges(Vector3 ines, Vector3 tomas)
-        {
-            Badge("Ines's badge", ines, "STATION SEVEN  -  I. ROCHA, botany\nLocker number scratched on the back:  " + Code[0] +
-                "\n\nUnder it, in pencil: 'The plants all lean toward the mast.'");
-            Badge("Tomas's badge", tomas, "STATION SEVEN  -  T. WEBER, engineer\nLocker number scratched on the back:  " + Code[1] +
-                "\n\nUnder it, in pencil: 'Cut the pole box before you touch that line.'");
-        }
-
-        /// <summary>A dropped badge on a flat rock, a strip of orange survey tape flagging it.</summary>
-        void Badge(string title, Vector3 at, string body)
-        {
-            GameObject rock = Prop("stone_01", at, 30f, 0.7f);
-            float top = rock != null && StoryKit.Bounds(rock, out Bounds b) ? b.max.y : at.y;
-            Page(title, new Vector3(at.x, top + 0.008f, at.z), new Vector2(0.09f, 0.13f), body, null);
-            StoryKit.Shape(PrimitiveType.Cylinder, "Survey stake", content, new Vector3(at.x + 0.45f, at.y + 0.4f, at.z),
-                Quaternion.Euler(4f, 0f, 7f), new Vector3(0.04f, 0.4f, 0.04f), wood);
-            StoryKit.Shape(PrimitiveType.Cube, "Survey tape", content, new Vector3(at.x + 0.5f, at.y + 0.74f, at.z + 0.06f),
-                Quaternion.Euler(12f, 25f, 20f), new Vector3(0.012f, 0.05f, 0.2f), StoryKit.Colour(new Color(0.95f, 0.35f, 0.04f), 0.2f));
-        }
-
-        /// <summary>A steel case on a stand with three number wheels in its door; the main fuse inside.</summary>
-        void BuildCase(Vector3 at)
-        {
-            if (StoryKit.Ground(at.x, at.z, out RaycastHit h)) at.y = h.point.y;
-            var root = new GameObject("Locked case").transform;
-            root.SetParent(content, false);
-            root.SetPositionAndRotation(at, Quaternion.LookRotation(StoryKit.Flat(camp - at).normalized));
-            void Box(string n, Vector3 p, Vector3 s, Material m) =>
-                StoryKit.Slab(n, root, root.TransformPoint(p), root.rotation, s, m, 0.5f);
-            Box("Stand", new Vector3(0f, 0.38f, 0f), new Vector3(0.62f, 0.76f, 0.38f), wood);
-            // A steel cabinet is what the case stands on (the plain box stays as its collider).
-            GameObject cabinet = StoryKit.Model("cabinet", root, at, root.eulerAngles.y, 0.76f);
-            if (cabinet != null) root.Find("Stand").GetComponent<Renderer>().enabled = false;
-            Box("Case floor", new Vector3(0f, 0.775f, 0f), new Vector3(0.6f, 0.03f, 0.34f), rust);
-            Box("Case lid", new Vector3(0f, 1.145f, 0f), new Vector3(0.6f, 0.03f, 0.34f), rust);
-            Box("Case back", new Vector3(0f, 0.96f, -0.155f), new Vector3(0.6f, 0.34f, 0.03f), rust);
-            Box("Case left", new Vector3(-0.285f, 0.96f, 0f), new Vector3(0.03f, 0.34f, 0.34f), rust);
-            Box("Case right", new Vector3(0.285f, 0.96f, 0f), new Vector3(0.03f, 0.34f, 0.34f), rust);
-
-            door = new GameObject("Case door hinge").transform;
-            door.SetParent(root, false);
-            door.localPosition = new Vector3(-0.3f, 0.96f, 0.17f);
-            StoryKit.Shape(PrimitiveType.Cube, "Case door", door, door.TransformPoint(new Vector3(0.3f, 0f, 0f)), root.rotation,
-                new Vector3(0.6f, 0.36f, 0.02f), steel);
-            for (int i = 0; i < 3; i++)
-            {
-                int n = i;
-                Vector3 w = door.TransformPoint(new Vector3(0.17f + i * 0.13f, 0f, 0.025f));
-                StoryKit.Shape(PrimitiveType.Cylinder, "Wheel", door, w, root.rotation * Quaternion.Euler(90f, 0f, 0f),
-                    new Vector3(0.085f, 0.014f, 0.085f), StoryKit.Colour(new Color(0.06f, 0.06f, 0.06f), 0.5f, 0.6f));
-                var digit = new GameObject("Digit");
-                digit.transform.SetParent(door, false);
-                digit.transform.SetPositionAndRotation(w + root.forward * 0.016f, root.rotation * Quaternion.Euler(0f, 180f, 0f));
-                IslandSurvivalEpisode.WriteSign(digit, "0", 0.012f);
-                var hit = new GameObject("Wheel " + (i + 1));
-                hit.transform.SetParent(door, false);
-                hit.transform.SetPositionAndRotation(w + root.forward * 0.02f, root.rotation);
-                var use = HandsUse.Add(hit, () => locked ? $"Turn wheel {n + 1}  ({wheels[n]})" : "", UseMode.Press, new Vector3(0.11f, 0.11f, 0.05f));
-                use.shape = HandShape.Pinch;
-                use.reachSeconds = 0.18f;
-                use.onUse = () => Turn(n, digit.GetComponent<TextMesh>());
-            }
-            Part("Main fuse", root.TransformPoint(new Vector3(0f, 0.815f, 0.03f)), root.rotation, () => !locked, "the main fuse");
-        }
-
-        void Turn(int i, TextMesh digit)
-        {
-            if (!locked) return;
-            wheels[i] = (wheels[i] + 1) % 10;
-            digit.text = wheels[i].ToString();
-            SynthAudio.At(SynthAudio.RelayClick, digit.transform.position, 0.35f, 1.6f + i * 0.1f, 6f);
-            if (wheels[0] != Code[0] || wheels[1] != Code[1] || wheels[2] != Code[2]) return;
-            locked = false;
-            SynthAudio.At(SynthAudio.LeverClunk, digit.transform.position, 0.8f);
-            foreach (Collider c in door.GetComponentsInChildren<Collider>()) c.enabled = false;
-            StartCoroutine(Open());
-        }
-
-        IEnumerator Open()
-        {
-            Quaternion from = door.localRotation, to = from * Quaternion.Euler(0f, -115f, 0f);
-            for (float k = 0f; k < 1f; k += Time.deltaTime / 0.9f)
-            {
-                door.localRotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, k));
-                yield return null;
-            }
-            door.localRotation = to;
-            StoryKit.Think("It opened. A main fuse... that goes in the station's power panel.");
-        }
-
         /// <summary>A carryable station part: the ceramic fuse or the glass radio valve.</summary>
-        void Part(string name, Vector3 at, Quaternion facing, System.Func<bool> canTake, string label)
+        Carryable Part(string name, Vector3 at, Quaternion facing, System.Func<bool> canTake, string label)
         {
             var root = new GameObject(name);
             root.transform.SetParent(content, false);
@@ -385,6 +292,7 @@ namespace SilentSignal.Story
             carry.carryOffset = new Vector3(0.18f, -0.24f, 0.4f);
             if (name == "Knife") { carry.gripLocal = new Vector3(-0.045f, 0f, 0f); carry.carryEuler = new Vector3(0f, 90f, 0f); carry.carryOffset = new Vector3(0.2f, -0.28f, 0.42f); }
             carry.onTaken = () => SynthAudio.At(SynthAudio.PlugClick, root.transform.position, 0.3f, 1.3f);
+            return carry;
         }
 
         // ------------------------------------------------------------------ fallen line
@@ -491,10 +399,71 @@ namespace SilentSignal.Story
 
         // ------------------------------------------------------------------ station sockets and the ending
 
-        void BuildSockets(StationSeven station)
+        void BuildFusePuzzle(StationSeven station)
         {
-            Socket("Main fuse holder", station.PanelPoint, new Vector3(0f, -0.52f, -0.12f), "Main fuse", "Fit the main fuse", () => !fuseFitted,
-                () => { fuseFitted = true; StoryKit.Think("Fuse is in. Now the panel should hold."); });
+            Transform room = station.PanelPoint.parent;
+            Material drawerWood = StoryKit.Colour(new Color(0.24f, 0.16f, 0.10f), 0.15f);
+            Vector3 deskPosition = room.TransformPoint(new Vector3(-1.74f, 0f, 1.59f));
+            Quaternion facing = room.rotation * Quaternion.Euler(0f, 180f, 0f);
+            GameObject desk = StoryKit.Spawn("station_fuse_desk", room, deskPosition, facing);
+            Transform drawer = desk != null ? desk.transform.Find("Fuse drawer") : null;
+            if (drawer == null)
+            {
+                desk = desk != null ? desk : new GameObject("Station fuse desk");
+                desk.transform.SetParent(room, false);
+                desk.transform.SetPositionAndRotation(deskPosition, facing);
+                StoryKit.Slab("Desk top", desk.transform, desk.transform.TransformPoint(new Vector3(0f, 0.76f, 0f)),
+                    facing, new Vector3(1.5f, 0.04f, 0.66f), drawerWood, 0.5f, false);
+                drawer = new GameObject("Fuse drawer").transform;
+                drawer.SetParent(desk.transform, false);
+                StoryKit.Slab("Drawer front", drawer, drawer.TransformPoint(new Vector3(-0.5f, 0.63f, 0.31f)),
+                    facing, new Vector3(0.4f, 0.2f, 0.04f), drawerWood, 0.5f, false);
+            }
+            var cabinet = desk.AddComponent<BoxCollider>();
+            cabinet.center = new Vector3(0f, 0.38f, -0.02f);
+            cabinet.size = new Vector3(1.49f, 0.75f, 0.64f);
+            StoryKit.Slab("Drawer floor", drawer, drawer.TransformPoint(new Vector3(-0.5f, 0.55f, 0f)),
+                facing, new Vector3(0.39f, 0.018f, 0.57f), drawerWood, 0.5f, false);
+
+            var handle = new GameObject("Drawer pull");
+            handle.transform.SetParent(drawer, false);
+            handle.transform.localPosition = new Vector3(-0.5f, 0.7f, 0.36f);
+            float travel = 0f;
+            var pull = HandsUse.Add(handle, () => travel < 1f ? "Pull open the fuse drawer (drag down)" : "",
+                UseMode.Drag, new Vector3(0.23f, 0.13f, 0.06f));
+            pull.grip = () => handle.transform.position;
+            pull.value = () => travel;
+            pull.setValue = v => { travel = v; drawer.localPosition = Vector3.forward * (0.40f * v); };
+            pull.released = v => { if (v > 0.9f) pull.setValue(1f); };
+
+            Vector3 fusePosition = new Vector3(-0.5f, 0.61f, 0.17f);
+            mainFuse = Part("Main fuse", drawer.TransformPoint(fusePosition), facing, () => travel >= 0.85f && !fuseFitted, "the main fuse");
+            mainFuse.transform.SetParent(drawer, true);
+            var pickupSound = mainFuse.onTaken;
+            mainFuse.onTaken = () =>
+            {
+                mainFuse.transform.SetParent(room, true);
+                pickupSound();
+            };
+
+            GameObject holder = station.FuseMount.gameObject;
+            var socket = holder.AddComponent<CarrySocket>();
+            socket.prompt = item => !fuseFitted && item == mainFuse ? "Fit the main fuse" : "";
+            socket.slotRotation = () => station.FuseMount.rotation;
+            socket.onInsert = item =>
+            {
+                item.Let();
+                item.transform.SetParent(station.FuseMount, true);
+                foreach (Collider c in item.GetComponentsInChildren<Collider>()) c.enabled = false;
+                holder.GetComponent<Collider>().enabled = false;
+                fuseFitted = true;
+                SynthAudio.At(SynthAudio.PlugClick, holder.transform.position, 0.9f);
+                StoryKit.Think("Fuse is in. Now the panel should hold.");
+            };
+        }
+
+        void BuildValveSocket(StationSeven station)
+        {
             Socket("Valve socket", station.RadioPoint, new Vector3(0f, 0.12f, 0f), "Radio valve", "Seat the radio valve", () => !valveFitted,
                 () => { valveFitted = true; station.SetDisplay(); StoryKit.Think("The valve's glowing. She took it out to keep something quiet..."); });
         }

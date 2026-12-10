@@ -50,6 +50,10 @@ namespace SilentSignal.EditorTools
             if (knife != null) { art.models.Add(new StoryArt.Model { id = "knife", prefab = knife }); count++; }
             var stationRadio = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Prefabs/Shared/Eq_vintage_radio_transceiver.prefab");
             if (stationRadio != null) art.models.Add(new StoryArt.Model { id = "station_radio", prefab = stationRadio });
+            var fuseDesk = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Art/Models/Props/StationFuseDesk.prefab");
+            if (fuseDesk != null) art.models.Add(new StoryArt.Model { id = "station_fuse_desk", prefab = fuseDesk });
+            var fuseBoard = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Project/Scenes/lowpoly_electric_panel_board.glb");
+            if (fuseBoard != null) art.models.Add(new StoryArt.Model { id = "station_fuse_board", prefab = fuseBoard });
 
             // Sketchfab props (CC BY 4.0, see Docs/Credits.md).
             foreach ((string id, string file) in new[]

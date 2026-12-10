@@ -187,7 +187,8 @@ namespace SilentSignal.Story
             switch (ObjectiveManager.Current)
             {
                 case ObjectiveId.ClimbToStation: return (HubDoor, "RIDGE ANTENNA");
-                case ObjectiveId.RestoreHubPower: return (panelPoint, "POWER PANEL");
+                case ObjectiveId.RestoreHubPower:
+                    return MissingTeam.HoldingFuse ? (FuseMount, "MAIN FUSE HOLDER") : (panelPoint, "POWER PANEL");
                 case ObjectiveId.RepairAntennaLink:
                 case ObjectiveId.TuneRescueWatch:
                 case ObjectiveId.CallRescue:
@@ -198,6 +199,7 @@ namespace SilentSignal.Story
 
         Transform panelPoint;
         public Transform PanelPoint => panelPoint;
+        public Transform FuseMount { get; private set; }
 
         // ------------------------------------------------------------------ build
 
@@ -676,6 +678,7 @@ namespace SilentSignal.Story
             Label("OVERLOAD", panel + new Vector3(0.42f, 0.36f, 0.02f), 0.0018f);
             Label("BACKUP SUPPLY  -  MAX 2 CIRCUITS", panel + new Vector3(-0.1f, 0.36f, 0.02f), 0.0018f);
             panelAudio = SynthAudio.Source(panelPoint, null, 0.9f, false, 1f, 15f, false);
+            BuildFuseBoard(bz, steel);
 
             GameObject diagram = StoryKit.Shape(PrimitiveType.Cube, "Power diagram", hubFrame, HubWorld(new Vector3(-0.55f, 1.4f, bz + 0.012f)),
                 hubFrame.rotation * Quaternion.Euler(0f, 0f, 2f), new Vector3(0.42f, 0.3f, 0.004f), paper);
@@ -797,6 +800,29 @@ namespace SilentSignal.Story
             }
         }
 
+        void BuildFuseBoard(float backWall, Material steel)
+        {
+            var board = new Vector3(1.62f, 1.02f, backWall + 0.05f);
+            GameObject model = StoryKit.Spawn("station_fuse_board", hubFrame, HubWorld(board),
+                hubFrame.rotation * Quaternion.Euler(270f, 0f, 0f), 1.65f);
+            if (model == null)
+                Slab("Fuse board", board + new Vector3(0f, 0.34f, 0f), new Vector3(0.71f, 0.73f, 0.04f), steel, 0.6f, false);
+
+            var basePoint = board + new Vector3(-0.10f, 0.17f, 0.13f);
+            Material bakelite = StoryKit.Colour(new Color(0.09f, 0.08f, 0.065f), 0.2f);
+            Material brass = StoryKit.Colour(new Color(0.66f, 0.48f, 0.22f), 0.75f, 0.6f);
+            Slab("Fuse holder base", basePoint, new Vector3(0.25f, 0.12f, 0.06f), bakelite, 0.4f, false);
+            for (int side = -1; side <= 1; side += 2)
+                Slab("Fuse contact", basePoint + new Vector3(side * 0.06f, 0f, 0.04f),
+                    new Vector3(0.032f, 0.055f, 0.025f), brass, 0.2f, false);
+
+            FuseMount = new GameObject("Main fuse holder").transform;
+            FuseMount.SetParent(hubFrame, false);
+            FuseMount.localPosition = basePoint + new Vector3(0f, 0f, 0.055f);
+            FuseMount.gameObject.AddComponent<BoxCollider>().size = new Vector3(0.24f, 0.17f, 0.13f);
+            Label("MAIN FUSE", basePoint + new Vector3(0f, -0.045f, 0.031f), 0.0018f);
+        }
+
         void Label(string text, Vector3 local, float size)
         {
             var go = new GameObject("Stamped label " + text);
@@ -879,7 +905,8 @@ namespace SilentSignal.Story
         }
 
         const string CardText =
-            "Main supply FAILED in the October storm. Backup supply carries TWO circuits at a time. " +
+            "Main supply FAILED in the October storm. Backup fuse is in the desk drawer. Fit it to the fuse board. " +
+            "Backup supply carries TWO circuits at a time. " +
             "Switch off non-essential load (work lights) before running the hub and antenna. Emergency markers have their own cells.";
         const string DiagramText =
             "Backup bus to: 1 Work lights, 2 Communications hub, 3 Antenna mast.\n" +
@@ -940,7 +967,7 @@ namespace SilentSignal.Story
             {
                 yield return new WaitForSeconds(0.5f);
                 yield return Swing(i, false);
-                StoryKit.Think("Nothing. The main fuse holder is empty. Someone took the fuse out.");
+                StoryKit.Think("The main fuse holder is empty. Check the desk drawer.");
                 leverBusy[i] = false;
                 yield break;
             }

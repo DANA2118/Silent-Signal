@@ -139,6 +139,10 @@ MonoBehaviour:
     prefab: {fileID: -6689036041284674117, guid: b433ad7f5cfb33c46b64de3ab48599f2, type: 3}
   - id: lifebuoy
     prefab: {fileID: -6689036041284674117, guid: e163e679f8076a64483a368784c5ff47, type: 3}
+  - id: station_fuse_desk
+    prefab: {fileID: 3555399789104150210, guid: a8048fcdfc8bcd747b14f5933223669d, type: 3}
+  - id: station_fuse_board
+    prefab: {fileID: -6689036041284674117, guid: 41e15b2f4a6e94249ab397c42283689a, type: 3}
   animals:
   - id: boar
     prefab: {fileID: 8128668236925612103, guid: 608436eb6b1c90247a38c24c14fc3b69, type: 3}
