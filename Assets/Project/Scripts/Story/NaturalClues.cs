@@ -625,7 +625,6 @@ namespace SilentSignal.Story
             if (box == null) return;
             foreach (Renderer r in box.GetComponentsInChildren<Renderer>()) r.enabled = false;
             Pickup pickup = box.GetComponent<Pickup>();
-            if (pickup != null) pickup.interactionPrompt = "Unlatch the ammo box";
             Vector3 c = box.transform.position;
             if (!StoryKit.Ground(c.x, c.z, out RaycastHit h)) return;
             Vector3 g = h.point;
@@ -662,20 +661,140 @@ namespace SilentSignal.Story
             // The log is in the ammo box tucked against the housing.
             GameObject ammo = StoryKit.Spawn("ammo_box", root, g + tilt * new Vector3(0.35f, 0.18f, 0.35f), tilt * Quaternion.Euler(0f, -20f, 0f));
             if (ammo != null) StoryKit.SitOn(ammo, g.y + 0.19f, 0f);
-            if (pickup != null && ammo != null)
-            {
-                // Thumbs on the two latches, flicked up before the lid comes off.
-                Bounds ab = ammo.GetComponentInChildren<Renderer>().bounds;
-                foreach (Renderer r in ammo.GetComponentsInChildren<Renderer>()) ab.Encapsulate(r.bounds);
-                Vector3 across = ammo.transform.right * Mathf.Min(ab.extents.x, 0.18f);
-                Vector3 top = new Vector3(ab.center.x, ab.max.y, ab.center.z);
-                pickup.grip = () => top + across;
-                pickup.grip2 = () => top - across;
-                pickup.shape = HandShape.Pinch;
-                pickup.collected = () => SynthAudio.At(SynthAudio.LeverClunk, top, 0.35f, 1.6f, 6f);
-            }
             GameObject jerry = StoryKit.Spawn("metal_jerrycan", root, g + tilt * new Vector3(0.75f, 0.18f, 0.45f), tilt * Quaternion.Euler(0f, 70f, 90f));
             if (jerry != null) StoryKit.SitOn(jerry, g.y + 0.18f, 0f);
+
+            if (pickup == null || ammo == null || !StoryKit.Bounds(ammo, out Bounds ab)) return;
+
+            // Aim at the ammo box itself, not the old invisible crate volume on the pad.
+            box.transform.SetPositionAndRotation(ab.center, ammo.transform.rotation);
+            box.transform.localScale = Vector3.one;
+            var col = box.GetComponent<BoxCollider>();
+            if (col != null) { col.center = Vector3.zero; col.size = ab.size * 1.08f; }
+
+            // HandSpecs row 3: kneel, unlatch, left holds the lid, right draws the log and reads it.
+            Vector3 right = ammo.transform.right;
+            Vector3 forward = ammo.transform.forward;
+            Vector3 up = Vector3.up;
+            float halfW = Mathf.Min(ab.extents.x, 0.16f);
+            float halfD = Mathf.Min(ab.extents.z, 0.12f);
+            Vector3 topCentre = new Vector3(ab.center.x, ab.max.y, ab.center.z);
+            Vector3 hingeAt = topCentre - forward * halfD;   // lid swings open from the far edge
+
+            Material lidMat = StoryKit.Colour(new Color(0.22f, 0.2f, 0.16f), 0.35f, 0.4f);
+            Material paperMat = StoryKit.Colour(new Color(0.82f, 0.76f, 0.62f), 0.08f);
+            Transform hinge = new GameObject("Ammo lid hinge").transform;
+            hinge.SetParent(root, false);
+            hinge.SetPositionAndRotation(hingeAt, Quaternion.LookRotation(forward, up));
+            GameObject lidPlate = StoryKit.Shape(PrimitiveType.Cube, "Ammo lid", hinge,
+                hingeAt + forward * halfD * 0.5f + up * 0.006f, hinge.rotation,
+                new Vector3(halfW * 2.05f, 0.012f, halfD * 2.05f), lidMat);
+            lidPlate.transform.SetParent(hinge, true);
+            // Two latch nubs on the front edge (thumbs go here first).
+            Material latchMat = StoryKit.Colour(new Color(0.35f, 0.32f, 0.28f), 0.5f, 0.6f);
+            Vector3 latchBase = topCentre + forward * (halfD * 0.92f) + up * 0.01f;
+            StoryKit.Shape(PrimitiveType.Cube, "Latch L", root, latchBase - right * halfW * 0.55f, ammo.transform.rotation,
+                new Vector3(0.03f, 0.016f, 0.04f), latchMat);
+            StoryKit.Shape(PrimitiveType.Cube, "Latch R", root, latchBase + right * halfW * 0.55f, ammo.transform.rotation,
+                new Vector3(0.03f, 0.016f, 0.04f), latchMat);
+
+            // The log sheet sits inside until the lid is up.
+            GameObject logSheet = StoryKit.Shape(PrimitiveType.Cube, "Pump log pages", root,
+                ab.center + up * 0.02f, ammo.transform.rotation,
+                new Vector3(0.14f, 0.006f, 0.2f), paperMat);
+            logSheet.SetActive(false);
+            Vector3 logHome = logSheet.transform.position;
+
+            const float UnlatchEnd = 0.28f, LidEnd = 0.52f, DrawEnd = 0.82f;
+            bool latchedClunk = false, lidClunk = false;
+
+            void PoseLid(float open)
+            {
+                hinge.localRotation = Quaternion.AngleAxis(-110f * open, Vector3.right);
+            }
+
+            pickup.interactionPrompt = "Open the ammo box";
+            pickup.holdSeconds = 2.6f;
+            pickup.shape = HandShape.Pinch;
+            pickup.grip = () => latchBase + right * halfW * 0.55f;
+            pickup.grip2 = () => latchBase - right * halfW * 0.55f;
+
+            pickup.working = t =>
+            {
+                float open = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(UnlatchEnd, LidEnd, t));
+                PoseLid(open);
+                if (t >= UnlatchEnd - 0.02f && !latchedClunk)
+                {
+                    latchedClunk = true;
+                    SynthAudio.At(SynthAudio.LeverClunk, latchBase, 0.3f, 1.8f, 5f);
+                }
+                if (t >= LidEnd - 0.02f && !lidClunk)
+                {
+                    lidClunk = true;
+                    SynthAudio.At(SynthAudio.LeverClunk, hingeAt, 0.25f, 1.2f, 5f);
+                }
+                if (t >= LidEnd) logSheet.SetActive(true);
+                if (t < DrawEnd || !logSheet.activeSelf) return;
+                float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LidEnd, DrawEnd, t));
+                logSheet.transform.position = Vector3.Lerp(logHome, logHome + up * 0.22f + forward * 0.08f, lift);
+            };
+
+            // Unlatch → left holds lid → right draws the log (HandSpecs row 3).
+            pickup.hands = k =>
+            {
+                PlayerHands hand = PlayerHands.Active;
+                if (hand == null) return;
+                Vector3 latchL = latchBase - right * halfW * 0.55f;
+                Vector3 latchR = latchBase + right * halfW * 0.55f;
+                float flick = Mathf.Sin(Mathf.Clamp01(k / UnlatchEnd) * Mathf.PI) * 0.018f;
+                if (k < UnlatchEnd)
+                {
+                    hand.Hold(true, latchL + up * flick, forward + up * 0.35f, -up, HandShape.Pinch);
+                    hand.Hold(false, latchR + up * flick, forward + up * 0.35f, -up, HandShape.Pinch);
+                    return;
+                }
+                Vector3 lidEdge = hinge.TransformPoint(new Vector3(0f, 0f, halfD * 1.05f));
+                if (k < LidEnd)
+                {
+                    float blend = Mathf.InverseLerp(UnlatchEnd, LidEnd, k);
+                    Vector3 left = Vector3.Lerp(latchL, lidEdge - right * 0.04f, blend);
+                    hand.Hold(true, left, (forward + up * 0.2f).normalized, -up, blend < 0.5f ? HandShape.Pinch : HandShape.Grip);
+                    hand.Hold(false, latchR + up * 0.02f, forward + up * 0.2f, -up, HandShape.Pinch);
+                    return;
+                }
+                hand.Hold(true, lidEdge - right * 0.04f, (forward * 0.4f + up).normalized, -forward, HandShape.Grip);
+                float draw = Mathf.InverseLerp(LidEnd, DrawEnd, k);
+                Vector3 paperAt = logSheet.activeSelf ? logSheet.transform.position : logHome + up * (0.08f + draw * 0.14f);
+                if (k < DrawEnd)
+                {
+                    hand.Hold(false, paperAt + up * 0.01f, -forward + up * 0.3f, -up, HandShape.Pinch);
+                    return;
+                }
+                Vector3 toChest = hand.View != null
+                    ? Vector3.Lerp(paperAt, hand.View.position + hand.View.forward * 0.35f - hand.View.up * 0.12f, Mathf.InverseLerp(DrawEnd, 1f, k))
+                    : paperAt + up * 0.2f;
+                hand.HoldPage(false, toChest, -right * 0.2f + up * 0.3f, hand.View != null ? -hand.View.forward : -forward);
+            };
+
+            pickup.readFirst = () =>
+            {
+                PoseLid(1f);
+                logSheet.SetActive(true);
+                logSheet.transform.position = logHome + up * 0.25f + forward * 0.1f;
+                Readable log = logSheet.GetComponent<Readable>() ?? logSheet.AddComponent<Readable>();
+                log.title = "PUMP LOG  No.3";
+                log.body = "02:10 pump 2 tripped. 02:40 water rising in service tunnel. 03:15 tunnel " +
+                    "behind PUMP DOOR flooded to the roof, impassable. Pumps abandoned. Use the spillway.";
+                log.closeVerb = "Keep it";
+                log.keep = true;
+                return log;
+            };
+            pickup.collected = () =>
+            {
+                logSheet.SetActive(false);
+                PoseLid(1f);
+                SynthAudio.At(World.StoryMoments.Rustle, topCentre, 0.55f, 1f, 6f);
+            };
         }
 
         void DressPlank(Transform root)
